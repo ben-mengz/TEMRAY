@@ -192,6 +192,9 @@ Source: `parameterization_LENS 2.pptx` (one cross-section with double-cone poles
 
 ## Online deployment
 
+- **Running on the institute cluster (since 2026-11-17).** Slurm job `temray-web` on `sem-icecap1`, partition `cosmic`, no GPU: **http://sem-icecap1.physik.hu-berlin.de:7385/** (HU network / VPN). It follows the `edmore-web` pattern. See `deploy/slurm/README.md` for start/stop/update; the Apptainer image is built from the Dockerfile.
+- **Why no GPU.** On icecap1 a request takes ~1.4 s for the FE solve (CPU, NGSolve) and ~2 ms for tracing. A GPU would only help for ≥10⁵–10⁶ rays (Part B benchmarks), far beyond the web limits.
+- **Google Cloud Run** (prepared, not used):
 `Dockerfile` + `deploy/cloudrun.sh` + `deploy/CLOUDRUN.md`. Cloud Run: 1 vCPU / 1 GiB, scale to zero, max 1 instance. `TEMRAY_PUBLIC=1` caps one request (refine ≤ 3, ≤ 5000 electrons, ≤ 300 paths, ≤ 41 fan rays). The server reads `PORT` (and binds 0.0.0.0 when it is set). The image must be linux/amd64.
 
 ## History

@@ -28,7 +28,8 @@ python3 run.py --setup-only   # only create/update the environment
 
 ## Run it online
 
-The app runs as one container on Google Cloud Run (scale to zero, free allowance). See [`deploy/CLOUDRUN.md`](deploy/CLOUDRUN.md) and `bash deploy/cloudrun.sh`, or run the container locally:
+- **HU network / VPN:** it runs as a Slurm job on the institute cluster at http://sem-icecap1.physik.hu-berlin.de:7385/ (see [`deploy/slurm/`](deploy/slurm/README.md)).
+- **Elsewhere:** the app runs as one container on Google Cloud Run (scale to zero, free allowance). See [`deploy/CLOUDRUN.md`](deploy/CLOUDRUN.md) and `bash deploy/cloudrun.sh`, or run the container locally:
 
 ```bash
 docker build --platform linux/amd64 -t temray . && docker run --rm -p 8080:8080 temray     # http://localhost:8080

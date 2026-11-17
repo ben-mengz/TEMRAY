@@ -59,6 +59,7 @@ Direct use, once `.venv` exists:
 | Path | What |
 |---|---|
 | `run.py` | one-line launcher (env setup + server) |
+| `Dockerfile`, `deploy/` | container image; `deploy/slurm/` = the running HU-cluster job (`temray-web`, port 7385); `deploy/cloudrun.sh` = Cloud Run |
 | `gui/server.py` | stdlib HTTP server. `GET /api/default`, `GET /api/schema`, `POST /api/simulate` (solve + trace + phase), `POST /api/probe` (FE field at a point) |
 | `gui/index.html` | the whole UI (plain SVG/canvas/JS, no build step) |
 | `gui/view3d.js` | 3D tab (three.js ES module via import map) |
