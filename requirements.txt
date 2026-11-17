@@ -1,5 +1,6 @@
 # Lens designer GUI + field solver + CPU tracing (tested 2026-11-17, macOS arm64, Python 3.13).
-# Prebuilt wheels exist for macOS (arm64/x86_64), Linux x86_64 and Windows x86_64, Python 3.11-3.13.
+# Prebuilt wheels (checked by download, Python 3.13): macOS arm64, Linux x86_64, Windows x86_64.
+# None for Intel macOS (numba/llvmlite 0.68/0.50) or Linux aarch64 (ngsolve 6.2.2608).
 # GPU tracing (run_gpu*.py) needs a separate environment: requirements-gpu.txt.
 numpy==2.5.5
 scipy==1.18.1

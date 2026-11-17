@@ -92,4 +92,6 @@ Direct use, once `.venv` exists:
 - **Server shows "connecting…" for ~10 s after start:** numba compiles the tracer at the first request.
 - **Port in use:** the server says so. Either open the running one or pass `--port`.
 - **Windows:** use a short folder path (numba DLL path-length limit) and turn off Smart App Control if it blocks `llvmlite.dll` (see HANDOFF Part B).
+- **Platforms:** no wheels for Intel macOS or Linux ARM (checked by downloading). Docker images must be `--platform linux/amd64`. The Docker image needs system libraries (OpenBLAS, libquadmath, X11/GL client libraries) that NGSolve links against; see `Dockerfile`.
+- **Public mode:** `TEMRAY_PUBLIC=1` caps request sizes (`gui/server.py: LIMITS`). It is set in the Dockerfile, not locally.
 - **GPU scripts (`run_gpu*.py`):** need `requirements-gpu.txt` in a separate venv (numba-cuda needs numpy < 2.3).

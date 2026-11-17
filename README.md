@@ -17,13 +17,21 @@ On Windows the last step is `py run.py`.
 - **First run:** creates `.venv`, installs the pinned `requirements.txt` (about 250 MB of wheels, a few minutes), starts the server and opens http://127.0.0.1:8765.
 - **Later runs:** start in about 10 s.
 - **Python:** uses [uv](https://docs.astral.sh/uv/) if installed, which also downloads a matching Python. Otherwise it needs Python 3.11–3.13; macOS's built-in 3.9 is too old, and `run.py` says so.
-- **Platforms:** prebuilt wheels exist for macOS (arm64/x86_64), Linux x86_64 and Windows x86_64. The GUI has been run on macOS.
+- **Platforms (checked by downloading the wheels):** macOS on Apple Silicon, Linux x86_64 and Windows x86_64 have prebuilt wheels for every dependency. The GUI has been run on macOS arm64 and in a Linux x86_64 container. Not supported: Intel Macs (no numba 0.68 wheel) and Linux ARM (no NGSolve wheel).
 
 ```bash
 python3 run.py --port 8800    # other port
 python3 run.py --no-open      # don't open a browser tab
 python3 run.py --test         # run the test suite (29 tests, ~20 s)
 python3 run.py --setup-only   # only create/update the environment
+```
+
+## Run it online
+
+The app runs as one container on Google Cloud Run (scale to zero, free allowance). See [`deploy/CLOUDRUN.md`](deploy/CLOUDRUN.md) and `bash deploy/cloudrun.sh`, or run the container locally:
+
+```bash
+docker build --platform linux/amd64 -t temray . && docker run --rm -p 8080:8080 temray     # http://localhost:8080
 ```
 
 ## What it does
@@ -67,6 +75,7 @@ rays = make_beam(1000, T_eV=200e3, profile="disc", size=3e-3, z=B.domain[1])
 | Path | Content |
 |---|---|
 | `run.py` | one-line launcher |
+| `Dockerfile`, `deploy/` | container image; Cloud Run deploy script and guide |
 | `gui/` | `server.py` (standard-library HTTP server), `index.html`, `view3d.js` (three.js, from a CDN) |
 | `temray/lens.py`, `fem.py`, `lens_model.py` | parametric lens, unstructured FE solver, one-call field function |
 | `temray/source.py`, `column.py`, `kernel.py`, `paraxial.py`, `wavefront.py` | beams, 3D tracer (CPU and CUDA), paraxial model, wavefront phase and Cs |

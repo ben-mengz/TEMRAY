@@ -1,0 +1,14 @@
+.git
+.venv
+.pytest_cache
+**/__pycache__
+cache
+results
+docs
+tests
+*.md
+run_*.py
+validate*.py
+plot_results.py
+cuda_check.py
+requirements-gpu.txt

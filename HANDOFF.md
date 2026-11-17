@@ -21,14 +21,14 @@ python3 run.py          # Windows: py run.py
 `run.py` (standard library only, runs under Python ≥ 3.8) does the following:
 
 1. Creates `.venv`. It uses `uv` if installed, which also downloads Python 3.13 if needed; otherwise it uses a Python 3.11–3.13 found on PATH.
-2. Installs `requirements.txt` (pinned; prebuilt wheels exist for macOS arm64/x86_64, Linux x86_64 and Windows x86_64, Python 3.11–3.13).
+2. Installs `requirements.txt` (pinned). Prebuilt wheels exist for macOS arm64, Linux x86_64 and Windows x86_64 (checked by downloading them for Python 3.13). There are none for Intel macOS (numba 0.68.1 / llvmlite 0.50.0) or Linux aarch64 (NGSolve 6.2.2608).
 3. Starts `gui/server.py` and opens http://127.0.0.1:8765. The first page load takes ~10 s while numba compiles the tracer.
 
 Options: `--port N`, `--no-open`, `--setup-only`, `--test` (runs the 29 tests), `--no-uv`.
 If neither `uv` nor Python 3.11–3.13 is available (e.g. macOS's own `python3` is 3.9), it stops and says what to install.
 
 Tested: macOS 15-class arm64, uv 0.13, Python 3.13, from a fresh copy of this folder.
-Not tested: the Linux and Windows wheels' runtime (the wheels resolve for those platforms; see "What is not verified").
+Also tested: the Docker image (`Dockerfile`, linux/amd64, python:3.13-slim plus the system libraries NGSolve needs) under 1 CPU / 1 GiB. Ready in ~20 s, memory 507 MiB, results identical. Not tested: Windows, and the actual Cloud Run deployment (`deploy/`).
 
 ## What the GUI does
 
@@ -187,8 +187,12 @@ Source: `parameterization_LENS 2.pptx` (one cross-section with double-cone poles
 - Linear iron only: no saturation. Treat iron |B| > ~1.8 T as unphysical.
 - One coil per `LensParams`. Lenses sharing a yoke need `solve_polygons` with combined polygons.
 - Detector wave: propagation from the reference plane to the detector is treated as field-free (the residual field there is reported: 0.03 % of the peak at the default focus); nominal energy only (no chromatic blur); geometric pupil phase (no diffraction inside the lens).
-- The GUI runs on macOS arm64 and is tested there. Linux/Windows: the wheels resolve, but the GUI has not been run on them.
+- The GUI is tested on macOS arm64 and in a Linux x86_64 container. It has not been run on Windows. Intel Macs and Linux ARM are not supported (missing wheels; an earlier "wheels resolve" claim was based on `uv pip compile`, which does not check that files exist).
 - `optics.design` (Part B) searches OBJ only in 2500–5500 A-t. A weaker objective from `run_lens.py --as-objective` may need that bracket widened.
+
+## Online deployment
+
+`Dockerfile` + `deploy/cloudrun.sh` + `deploy/CLOUDRUN.md`. Cloud Run: 1 vCPU / 1 GiB, scale to zero, max 1 instance. `TEMRAY_PUBLIC=1` caps one request (refine ≤ 3, ≤ 5000 electrons, ≤ 300 paths, ≤ 41 fan rays). The server reads `PORT` (and binds 0.0.0.0 when it is set). The image must be linux/amd64.
 
 ## History
 

@@ -291,6 +291,26 @@ def phase(e, tab, name, NI, kV, za, z_det=None, col=None):
                 n_rays=w["n_rays"], clipped=w["clipped"])
 
 
+# Public deployments (TEMRAY_PUBLIC=1, set in the Dockerfile) cap the work one request
+# can ask for, so a single visitor cannot keep the instance busy for minutes.
+PUBLIC = os.environ.get("TEMRAY_PUBLIC") == "1"
+LIMITS = dict(refine=3.0, n=5000, n_paths=300, n_rays=41) if PUBLIC else dict(refine=4.0, n=20000, n_paths=1000, n_rays=101)
+
+
+def _limit(req):
+    req = dict(req)
+    req["refine"] = min(float(req.get("refine", 1.5)), LIMITS["refine"])
+    b = dict(req.get("beam") or {})
+    b["n_rays"] = min(int(b.get("n_rays", 15)), LIMITS["n_rays"])
+    req["beam"] = b
+    if req.get("ensemble"):
+        e = dict(req["ensemble"])
+        e["n"] = min(int(e.get("n", 1000)), LIMITS["n"])
+        e["n_paths"] = min(int(e.get("n_paths", 0) or 0), LIMITS["n_paths"])
+        req["ensemble"] = e
+    return req
+
+
 def simulate(req):
     p = LensParams.from_dict(dict(req["params"], unit="mm"))
     p.name = "LENS"
@@ -438,7 +458,7 @@ class H(BaseHTTPRequestHandler):
         try:
             req = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
             with _lock:
-                res = simulate(req) if self.path == "/api/simulate" else probe(req)
+                res = simulate(_limit(req)) if self.path == "/api/simulate" else probe(req)
             self._send(200, _finite(res))
         except ValueError as e:
             self._send(200, {"ok": False, "error": str(e)})
@@ -460,8 +480,9 @@ def _finite(o):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--port", type=int, default=8765)
-    ap.add_argument("--host", default="127.0.0.1")
+    # Cloud Run (and most container hosts) pass the port in $PORT and need 0.0.0.0
+    ap.add_argument("--port", type=int, default=int(os.environ.get("PORT", 8765)))
+    ap.add_argument("--host", default=os.environ.get("HOST", "0.0.0.0" if "PORT" in os.environ else "127.0.0.1"))
     ap.add_argument("--open", action="store_true", help="open the page in the default browser when ready")
     a = ap.parse_args()
     print("[gui] warming up (FE solve + numba compile) ...", flush=True)
