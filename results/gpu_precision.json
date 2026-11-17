@@ -1,0 +1,100 @@
+{
+ "parity": {
+  "CPU tol=1e-14 (truth)": {
+   "fate_flips": 0,
+   "max_spec_m": 8.992677518373223e-11,
+   "rms_spec_m": 5.506370856765883e-11,
+   "max_screen_m": 1.9517280984177313e-07,
+   "rms_screen_m": 1.2043322344160192e-07,
+   "norm_drift": 2.220446049250313e-16,
+   "rms_radius_spec_m": 4.0317243883097175e-07,
+   "outcomes": {
+    "aperture:gun aperture": 0.5462375248156477,
+    "aperture:C2 aperture": 0.4179245753997175,
+    "transmitted": 0.03583789978463472
+   }
+  },
+  "GPU double": {
+   "fate_flips": 0,
+   "max_spec_m": 1.706071030344986e-16,
+   "rms_spec_m": 3.139373089686501e-17,
+   "max_screen_m": 3.6412286414789853e-13,
+   "rms_screen_m": 6.759693149243409e-14,
+   "norm_drift": 2.220446049250313e-16,
+   "rms_radius_spec_m": 4.031545983071292e-07,
+   "outcomes": {
+    "aperture:gun aperture": 0.5462375248156477,
+    "aperture:C2 aperture": 0.4179245753997175,
+    "transmitted": 0.03583789978463472
+   }
+  },
+  "GPU mixed": {
+   "fate_flips": 0,
+   "max_spec_m": 5.7642402205288474e-11,
+   "rms_spec_m": 1.552883948566759e-11,
+   "max_screen_m": 1.2444143690934036e-07,
+   "rms_screen_m": 3.347770568912832e-08,
+   "norm_drift": 2.220446049250313e-16,
+   "rms_radius_spec_m": 4.0315467501523005e-07,
+   "outcomes": {
+    "aperture:gun aperture": 0.5462375248156477,
+    "aperture:C2 aperture": 0.4179245753997175,
+    "transmitted": 0.03583789978463472
+   }
+  }
+ },
+ "timing": [
+  {
+   "rays": 200000,
+   "cpu_s": 1.4258215000008931,
+   "gpu": {
+    "double/8": {
+     "seconds": 2.610046000001603,
+     "launches": 121
+    },
+    "mixed/4": {
+     "seconds": 1.8857120000029681,
+     "launches": 242
+    },
+    "mixed/8": {
+     "seconds": 1.403846400004113,
+     "launches": 121
+    },
+    "mixed/16": {
+     "seconds": 1.461981599990395,
+     "launches": 61
+    },
+    "mixed/32": {
+     "seconds": 1.8278649999992922,
+     "launches": 31
+    }
+   }
+  },
+  {
+   "rays": 1000000,
+   "cpu_s": 7.034648200002266,
+   "gpu": {
+    "double/8": {
+     "seconds": 12.78116470000532,
+     "launches": 121
+    },
+    "mixed/4": {
+     "seconds": 9.121855999997933,
+     "launches": 242
+    },
+    "mixed/8": {
+     "seconds": 7.085804599992116,
+     "launches": 121
+    },
+    "mixed/16": {
+     "seconds": 7.236285499995574,
+     "launches": 61
+    },
+    "mixed/32": {
+     "seconds": 9.04211119998945,
+     "launches": 31
+    }
+   }
+  }
+ ]
+}

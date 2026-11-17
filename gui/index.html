@@ -1,0 +1,996 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>temray lens designer</title>
+<script type="importmap">{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>
+:root { --bg:#f6f6f4; --panel:#fff; --ink:#1d1d1b; --mute:#77756f; --line:#dedcd6;
+        --iron:#a7aeb6; --coil:#e0a96d; --accent:#c4552b; --ray:#2463a6; --flux:#5d7f3a; --bad:#b3261e; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#1b1b1a; --panel:#242423; --ink:#ecebe7; --mute:#a09e97; --line:#3a3936;
+          --iron:#5f666e; --coil:#a8743e; --accent:#e8794c; --ray:#6aa6e8; --flux:#93b86a; --bad:#f2867d; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:13px/1.4 -apple-system, "PingFang SC", system-ui, sans-serif; }
+header { padding:10px 16px; display:flex; gap:16px; align-items:baseline; border-bottom:1px solid var(--line); }
+header h1 { font-size:15px; margin:0; font-weight:600; }
+header .st { color:var(--mute); }
+header .st.bad { color:var(--bad); font-weight:600; }
+#fn { position:fixed; top:44px; right:0; bottom:0; width:min(620px, 100vw); background:var(--panel); border-left:1px solid var(--line);
+      box-shadow:-8px 0 24px rgba(0,0,0,.12); padding:12px 16px; overflow:auto; z-index:10; }
+#fn h2 { font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--mute); margin:14px 0 6px; }
+.fnhead { display:flex; justify-content:space-between; align-items:center; }
+#fn pre { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:8px; font:12px/1.45 ui-monospace, Menlo, monospace; white-space:pre-wrap; margin:0; }
+.ptab { width:100%; border-collapse:collapse; font-size:12px; table-layout:fixed; }
+.ptab th:nth-child(1) { width:24%; } .ptab th:nth-child(2) { width:26%; } .ptab th:nth-child(3) { width:9%; }
+.ptab code { word-break:break-word; }
+.ptab td, .ptab th { border-bottom:1px solid var(--line); padding:3px 4px; vertical-align:top; text-align:left; }
+.ptab td.v { font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.ptab th { color:var(--mute); font-weight:600; }
+.ptab tr.sec td { color:var(--mute); font-weight:600; padding-top:8px; }
+main.m3d { grid-template-columns: 300px 2fr 1fr; }
+#v3 { position:relative; min-height:0; height:100%; }
+#v3[hidden] { display:none; }
+#v3c { position:absolute; inset:0; border-radius:6px; overflow:hidden; }
+#ctl3d { position:absolute; top:8px; left:8px; width:230px; max-height:calc(100% - 16px); overflow:auto; background:color-mix(in srgb, var(--panel) 88%, transparent);
+         border:1px solid var(--line); border-radius:8px; padding:8px; font-size:12px; }
+#ctl3d .row { grid-template-columns: 1fr 78px; }
+#ctl3d b { display:block; margin:6px 0 2px; }
+#detBox { position:absolute; right:8px; bottom:8px; background:color-mix(in srgb, var(--panel) 90%, transparent); border:1px solid var(--line);
+          border-radius:8px; padding:6px; font-size:11px; }
+#detImg { display:block; width:220px; height:220px; image-rendering:pixelated; }
+#detTitle { font-weight:600; margin-bottom:3px; }
+#mat3d { position:absolute; right:8px; top:52px; background:color-mix(in srgb, var(--panel) 90%, transparent); border:1px solid var(--line);
+         border-radius:8px; padding:6px 8px; font-size:10.5px; width:270px; max-height:calc(100% - 340px); overflow:auto; }
+#mat3d .sw { display:inline-block; width:10px; height:10px; border:1px solid var(--ink); margin-right:5px; vertical-align:-1px; }
+#mat3d .o { color:var(--mute); }
+#v3msg { position:absolute; right:8px; top:8px; font-size:11px; color:var(--mute); max-width:40%; text-align:right; }
+.layers button.on { border-color:var(--accent); color:var(--accent); font-weight:600; }
+main { display:grid; grid-template-columns: 300px 1fr 1fr; gap:12px; padding:12px; height:calc(100vh - 44px); }
+.panel { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px; overflow:auto; min-height:0; }
+.panel h2 { font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--mute); margin:12px 0 6px; font-weight:600; }
+.panel h2:first-child { margin-top:0; }
+.blk { border:1px solid var(--line); border-radius:8px; padding:8px 9px; margin:0 0 10px; }
+.blk h2 { margin:0; display:inline; }
+.blk > summary { cursor:pointer; list-style:none; display:flex; align-items:baseline; gap:6px; }
+.blk > summary::-webkit-details-marker { display:none; }
+.blk > summary::before { content:"▸"; color:var(--mute); font-size:11px; transition:transform .15s; display:inline-block; }
+.blk[open] > summary::before { transform:rotate(90deg); }
+.blk[open] > summary { margin-bottom:6px; }
+.blk h3 { font-size:11.5px; font-weight:600; margin:9px 0 3px; color:var(--ink); }
+#incBlk { border-color:var(--accent); }
+#incPrev { width:100%; height:150px; display:block; margin-top:4px; }
+.row { display:grid; grid-template-columns: 1fr 86px; gap:6px; align-items:center; margin:3px 0; }
+.row label { color:var(--ink); }
+.row[hidden] { display:none; }
+.row label small { color:var(--mute); }
+input[type=number], select { width:100%; padding:3px 5px; border:1px solid var(--line); border-radius:4px; background:var(--bg); color:var(--ink); font:inherit; }
+input[type=range] { width:100%; }
+button { font:inherit; padding:4px 9px; border:1px solid var(--line); border-radius:5px; background:var(--bg); color:var(--ink); cursor:pointer; }
+button:hover { border-color:var(--accent); }
+.btns { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; }
+table.sum { width:100%; border-collapse:collapse; }
+table.sum td { padding:2px 0; border-bottom:1px dashed var(--line); }
+table.sum td:last-child { text-align:right; font-variant-numeric:tabular-nums; }
+.warn { color:var(--bad); }
+svg { width:100%; height:100%; display:block; user-select:none; }
+.geo .iron { fill:var(--iron); stroke:var(--ink); stroke-width:.8; }
+.geo .coil { fill:var(--coil); stroke:var(--ink); stroke-width:.8; opacity:.85; }
+.geo .flux { fill:none; stroke:var(--flux); stroke-width:.7; opacity:.75; }
+.geo .axis { stroke:var(--mute); stroke-dasharray:4 3; }
+.h { fill:var(--accent); stroke:#fff; stroke-width:1.2; cursor:grab; }
+.h.rz { r:6; }
+.h.r { cursor:ew-resize; } .h.z { cursor:ns-resize; }
+.h:hover, .h.drag { fill:#fff; stroke:var(--accent); stroke-width:2.5; }
+.tip { font-size:11px; fill:var(--ink); paint-order:stroke; stroke:var(--panel); stroke-width:3px; }
+.tick { font-size:10px; fill:var(--mute); }
+.grid { stroke:var(--line); stroke-width:.6; }
+.probe { pointer-events:none; }
+.mat { pointer-events:none; }
+.mat .lab { font-size:11px; font-weight:600; fill:var(--ink); paint-order:stroke; stroke:var(--panel); stroke-width:3px; }
+.mat .sub { font-size:10px; fill:var(--ink); paint-order:stroke; stroke:var(--panel); stroke-width:3px; }
+.mat line { stroke:var(--ink); stroke-width:.8; }
+.mat .box { fill:var(--panel); stroke:var(--line); opacity:.95; }
+.mat .hd { font-size:11px; font-weight:700; fill:var(--ink); }
+.mat .t { font-size:10.5px; fill:var(--ink); }
+.mat .m { font-size:10.5px; fill:var(--mute); }
+.probe rect { fill:var(--panel); stroke:var(--line); opacity:.95; }
+.probe text { font-size:11px; fill:var(--ink); font-variant-numeric:tabular-nums; }
+.probe line { stroke:var(--accent); stroke-width:1; }
+.rayl { fill:none; stroke:var(--ray); stroke-width:1; opacity:.85; }
+.bzl { fill:none; stroke:var(--accent); stroke-width:1.6; }
+.cross { fill:var(--ray); }
+.plots { display:grid; grid-template-rows: auto 1fr; }
+#rayP { grid-template-rows: auto 1fr; }
+.tabs select { width:auto; margin-left:auto; }
+.tabs button.on { border-color:var(--accent); color:var(--accent); font-weight:600; }
+#distP { display:grid; grid-template-rows: 1fr auto; min-height:0; }
+#distP[hidden], #phaseP[hidden] { display:none; }
+#phaseP { display:grid; grid-template-rows: 1fr auto; min-height:0; }
+#phase { width:100%; height:62vh; min-height:360px; display:block; }
+#phaseSum td { font-size:12px; }
+#dist { width:100%; height:100%; min-height:300px; display:block; }
+#distSum td { font-size:12px; }
+.layers label { display:flex; gap:3px; align-items:center; }
+.layers select { width:auto; }
+.geo .mesh { fill:none; stroke:#fff; stroke-width:.35; opacity:.55; }
+@media (prefers-color-scheme: light) { .geo .mesh { stroke:#2a6fb0; opacity:.6; } }
+.geo.fieldon .iron { fill-opacity:.25; }
+.geo.fieldon .coil { fill-opacity:.3; }
+.geo.fieldon .flux { stroke:#ffffff; stroke-width:.9; opacity:.95; }
+.geo .fluxh { fill:none; stroke:rgba(0,0,0,.55); stroke-width:2.4; }
+.geo.fieldon .mesh { stroke:#fff; opacity:.45; stroke-width:.4; }
+.hint { color:var(--mute); font-size:12px; margin:4px 0 8px; }
+.busy { opacity:.55; transition:opacity .2s; }
+@media (max-width: 1000px) { main { grid-template-columns:1fr; height:auto; } .panel { height:auto; } #geoP, #rayP { height:80vh; } }
+</style>
+</head>
+<body>
+<header><h1>temray · interactive lens designer</h1><span id="status" class="st">connecting…</span>
+  <button id="fnBtn" style="margin-left:auto">{ } Function input — all parameters</button></header>
+<aside id="fn" hidden>
+  <div class="fnhead"><b>Function input: everything that defines this simulation</b><button id="fnClose">✕</button></div>
+  <p class="hint">Live view of the current GUI state. Lengths in mm, z measured along the optical axis (beam = +z).
+  The field depends only on the geometry, NI, mur and refine; kV and the beam only enter optics / tracing.</p>
+  <h2>All parameters</h2>
+  <table class="ptab" id="fnTab"></table>
+  <h2>Python</h2>
+  <pre id="fnPy"></pre>
+  <div class="btns"><button id="cpPy">Copy Python</button><button id="cpJson">Copy JSON</button><button id="dlJson">Download JSON</button></div>
+  <h2>JSON (lens_field(**…) input)</h2>
+  <pre id="fnJson"></pre>
+</aside>
+<main>
+  <section class="panel" id="side">
+    <details class="blk" id="incBlk" open data-k="inc"><summary><h2>① Incident electrons <small>(the beam entering the lens)</small></h2></summary>
+    <div class="hint">Everything that defines the electrons before the lens. All views use this one beam:
+      trajectories, 3D, detector, distribution and phase.</div>
+    <h3>Energy</h3>
+    <div class="row"><label>Accelerating voltage <small>kV</small></label><input type="number" id="kV" value="200" step="10" min="1"></div>
+    <div class="row"><label>Energy spread, rms <small>eV</small></label><input type="number" id="eDE" value="0" step="0.5" min="0"></div>
+    <h3>How many, where they start</h3>
+    <div class="row"><label>Number of electrons N</label><input type="number" id="eN" value="1000" step="500" min="1" max="20000"></div>
+    <div class="row"><label>Source plane z <small>mm from gap centre; empty = start of field region</small></label><input type="number" id="eZin" step="5"></div>
+    <div class="row"><label>Random seed</label><input type="number" id="eSeed" value="0" step="1"></div>
+    <h3>Position distribution (x, y at the source plane)</h3>
+    <div class="row"><label>Profile</label><select id="eProf"><option value="disc">uniform disc</option><option value="gaussian">Gaussian</option><option value="point">single point</option></select></div>
+    <div class="row" id="rowSize"><label id="eSizeLab">Disc radius <small>µm</small></label><input type="number" id="eSize" value="3000" step="100" min="0"></div>
+    <div class="row"><label>Centre offset x0 <small>µm</small></label><input type="number" id="eX0" value="0" step="50"></div>
+    <div class="row"><label>Centre offset y0 <small>µm</small></label><input type="number" id="eY0" value="0" step="50"></div>
+    <h3>Direction distribution (x′ = dx/dz, y′ = dy/dz)</h3>
+    <div class="row"><label>Type</label><select id="eAng"><option value="parallel">parallel (all along the mean direction)</option><option value="cone">uniform cone</option><option value="gaussian">Gaussian</option></select></div>
+    <div class="row" id="rowEA" hidden><label id="eALab">Half-angle <small>mrad</small></label><input type="number" id="eAlpha" value="1" step="0.5" min="0"></div>
+    <div class="row"><label>Mean tilt x′ <small>mrad</small></label><input type="number" id="eTilt" value="0" step="0.5"></div>
+    <div class="row"><label>Mean tilt y′ <small>mrad</small></label><input type="number" id="eTiltY" value="0" step="0.5"></div>
+    <h3>Preview of the incident beam</h3>
+    <div id="incTxt" class="hint"></div>
+    <canvas id="incPrev"></canvas>
+    </details>
+
+    <details class="blk" open data-k="lens"><summary><h2>② Lens excitation</h2></summary>
+    <div class="row"><label>Coil excitation NI <small>A-t</small></label><input type="number" id="NI" value="2000" step="100"></div>
+    <input type="range" id="NIr" min="0" max="10000" step="50" value="2000">
+    <div class="row"><label>Mesh refine (FE)</label><select id="refine"><option>1</option><option selected>1.5</option><option>2</option><option>3</option><option>4</option></select></div>
+    </details>
+
+    <details class="blk" open data-k="det"><summary><h2>③ Detector (output plane)</h2></summary>
+    <div class="row"><label>Position</label><select id="eOut"><option value="focus">paraxial focus</option><option value="image">image of the source plane</option><option value="end">end of field region</option><option value="custom">custom z</option></select></div>
+    <div class="row" id="rowZout" hidden><label>Detector z <small>mm</small></label><input type="number" id="eZout" value="40" step="1"></div>
+    </details>
+
+    <details class="blk" open data-k="traj"><summary><h2>④ Trajectory plot</h2></summary>
+    <div class="row"><label>Rays drawn in the fan</label><input type="number" id="nrays" value="15" step="2" min="1" max="101"></div>
+    <div class="row"><label>Drift after field <small>mm, 0 = auto</small></label><input type="number" id="drift" value="0" step="5" min="0"></div>
+    </details>
+
+    <details class="blk" open data-k="res"><summary><h2>⑤ Results</h2></summary>
+    <table class="sum" id="sum"></table>
+    </details>
+
+    <details class="blk" open data-k="geo"><summary><h2>⑥ Geometry <small>(mm)</small></h2></summary>
+    <div class="hint">Drag the orange handles in the middle view, or type numbers. The field is re-solved when you release.</div>
+    <div id="pform"></div>
+    <div class="btns">
+      <button id="addUp">upper pole + knee</button><button id="delUp">upper pole − knee</button>
+      <button id="addDn">lower pole + knee</button><button id="delDn">lower pole − knee</button>
+    </div>
+    <div class="row"><label>Coil fills the winding window</label><input type="checkbox" id="coilFill" checked></div>
+    <div class="btns">
+      <button id="symm">lower = upper (mirror)</button><button id="reset">Reset</button>
+      <button id="save">Export JSON</button><button id="load">Import JSON</button>
+      <input type="file" id="file" accept=".json" hidden>
+    </div>
+      </details>
+  </section>
+  <section class="panel plots" id="geoP">
+    <div class="btns layers"><button id="tab2d" class="on">2D section</button><button id="tab3d">3D model</button>
+      <span id="lay2d" style="display:contents">Show:
+      <label><input type="checkbox" id="showB" checked> |B| map</label>
+      <label><input type="checkbox" id="showMesh"> FE mesh</label>
+      <label><input type="checkbox" id="showFlux" checked> field lines</label>
+      <label title="field-line density (1 = 40 levels, square-law spaced)">density <input type="number" id="fluxDens" value="1" step="0.5" min="0.25" max="10" style="width:52px"></label>
+      <label><input type="checkbox" id="zoomBore"> zoom to gap</label>
+      <label><input type="checkbox" id="showMat" checked> materials</label>
+      <select id="bScale" title="|B| colour scale"><option value="axis">|B| scale: axis peak = max</option><option value="box">|B| scale: whole box (iron)</option></select></span>
+    </div>
+    <svg id="geo" class="geo"></svg>
+    <div id="v3" hidden>
+      <div id="v3c"></div>
+      <div id="ctl3d">
+        <b>Detector</b>
+        <div class="row"><label>z position <small>mm</small></label><input type="number" id="dZ" step="1"></div>
+        <input type="range" id="dZr" min="-40" max="300" step="0.5">
+        <div class="row"><label>width <small>mm, 0 = auto</small></label><input type="number" id="dW" value="0" step="0.1" min="0"></div>
+        <div class="row"><label>pixels</label><input type="number" id="dPix" value="64" step="16" min="8" max="512"></div>
+        <div class="hint">Drag the green detector plane up/down in the 3D view.</div>
+        <b>Electrons</b>
+        <div class="row"><label>number N</label><input type="number" data-m="eN" step="500" min="1" max="20000"></div>
+        <div class="row"><label>paths drawn</label><input type="number" id="nPaths" value="200" step="50" min="0" max="1000"></div>
+        <div class="row"><label>profile</label><select data-m="eProf"><option value="disc">disc</option><option value="gaussian">Gaussian</option><option value="point">point</option></select></div>
+        <div class="row"><label>size <small>µm (radius / σ)</small></label><input type="number" data-m="eSize" step="100" min="0"></div>
+        <div class="row"><label>angles</label><select data-m="eAng"><option value="parallel">parallel</option><option value="cone">cone</option><option value="gaussian">Gaussian</option></select></div>
+        <div class="row"><label>half-angle / σ <small>mrad</small></label><input type="number" data-m="eAlpha" step="0.5" min="0"></div>
+        <div class="row"><label>energy spread <small>eV</small></label><input type="number" data-m="eDE" step="0.5" min="0"></div>
+        <div class="row"><label>source z <small>mm</small></label><input type="number" data-m="eZin" step="5"></div>
+        <div class="row"><label>kV</label><input type="number" data-m="kV" step="10" min="1"></div>
+        <div class="row"><label>NI <small>A-t</small></label><input type="number" data-m="NI" step="100"></div>
+        <b>Section</b>
+        <div class="row"><label>|B| on the cut</label><input type="checkbox" id="sec3d"></div>
+        <div class="row"><label>field lines</label><input type="checkbox" id="secFlux"></div>
+        <div class="row"><label>line density</label><input type="number" data-m="fluxDens" step="0.5" min="0.25" max="10"></div>
+        <div class="row"><label>colour scale</label><select data-m="bScale"><option value="axis">axis peak</option><option value="box">whole box</option></select></div>
+        <div class="hint" id="secScale"></div>
+        <b>View</b>
+        <div class="row"><label>transverse scale ×</label><input type="number" id="xScale" value="1" step="1" min="1" max="1000"></div>
+        <div class="row"><label>cutaway</label><select id="cut"><option value="0.75">quarter cut</option><option value="0.5">half cut</option><option value="1">closed</option><option value="0">hide iron</option></select></div>
+        <button id="resetCam">reset camera</button>
+      </div>
+      <div id="detBox"><div id="detTitle">detector image</div><canvas id="detImg" width="220" height="220"></canvas><div id="detStat"></div></div>
+      <div id="v3msg"></div>
+      <div id="mat3d"></div>
+    </div></section>
+  <section class="panel plots" id="rayP">
+    <div class="btns tabs"><button id="tabRays" class="on">Trajectories</button><button id="tabDist">Beam distribution (in → out)</button><button id="tabPhase">Phase (in → out)</button>
+      <select id="colorBy" title="point colour"><option value="r0">colour: initial radius (angle for a point source)</option><option value="phi0">colour: initial azimuth</option><option value="none">single colour</option></select></div>
+    <svg id="ray"></svg>
+    <div id="distP" hidden><canvas id="dist"></canvas><table class="sum" id="distSum"></table></div>
+    <div id="phaseP" hidden><canvas id="phase"></canvas><table class="sum" id="phaseSum"></table></div>
+  </section>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+let P = null, DEF = null, RES = null, seq = 0, pending = null;
+
+// ---------------------------------------------------------------- geometry (mirrors temray/lens.py)
+function coilRect(p) {
+  const r0 = p.coil_r0 ?? Math.max(root(p.up)[0], root(p.dn)[0]);
+  const r1 = p.coil_r1 ?? (p.r_out - p.t_shell);
+  const du = p.coil_d_up ?? (p.h_up - p.t_plate_up);
+  const dd = p.coil_d_dn ?? (p.h_dn - p.t_plate_dn);
+  return [r0, r1, -du, dd];
+}
+const root = q => q.flank[q.flank.length - 1];
+const bore = (p, side) => p[side].r_bore ?? p.r_bore;           // per-pole bore, default r_bore
+function ironPoly(p) {
+  const rbu = bore(p, "up"), rbd = bore(p, "dn"), ro = p.r_out, ts = p.t_shell, zu = -(p.h_up - p.t_plate_up), zd = p.h_dn - p.t_plate_dn;
+  const A = [[rbu, -p.up.gap], [p.up.r_face, -p.up.gap], ...p.up.flank.map(([r, d]) => [r, -d]),
+    [root(p.up)[0], zu], [ro - ts, zu], [ro - ts, zd], [root(p.dn)[0], zd],
+    ...[...p.dn.flank].reverse().map(([r, d]) => [r, d]), [p.dn.r_face, p.dn.gap], [rbd, p.dn.gap],
+    [rbd, p.h_dn], [ro, p.h_dn], [ro, -p.h_up], [rbu, -p.h_up]];
+  return A;
+}
+
+// Each handle: position from params, and how a drag (r, z) writes back.
+function handles(p) {
+  const H = [];
+  const zu = -(p.h_up - p.t_plate_up), zd = p.h_dn - p.t_plate_dn;
+  // bore handles: move both bores together unless a pole has its own (per-pole) bore
+  H.push({k:"r_bore_up", lab:"upper bore (axis → iron)", m:"r", pos:() => [bore(p, "up"), -(p.h_up + p.up.gap) / 2],
+          set:(r) => { if (p.up.r_bore != null) p.up.r_bore = r; else p.r_bore = r; }});
+  H.push({k:"r_bore_dn", lab:"lower bore (axis → iron)", m:"r", pos:() => [bore(p, "dn"), (p.h_dn + p.dn.gap) / 2],
+          set:(r) => { if (p.dn.r_bore != null) p.dn.r_bore = r; else p.r_bore = r; }});
+  H.push({k:"r_out", lab:"r_out", m:"r", pos:() => [p.r_out, 0], set:(r) => { const ts = p.t_shell; p.r_out = r; p.t_shell = ts; }});
+  H.push({k:"t_shell", lab:"shell inner wall", m:"r", pos:() => [p.r_out - p.t_shell, 0.5 * zd], set:(r) => p.t_shell = p.r_out - r});
+  H.push({k:"h_up", lab:"h_up", m:"z", pos:() => [(p.r_out + bore(p, "up")) / 2, -p.h_up], set:(r, z) => { const zi = p.h_up - p.t_plate_up; p.h_up = -z; p.t_plate_up = p.h_up - zi; }});
+  H.push({k:"h_dn", lab:"h_dn", m:"z", pos:() => [(p.r_out + bore(p, "dn")) / 2, p.h_dn], set:(r, z) => { const zi = p.h_dn - p.t_plate_dn; p.h_dn = z; p.t_plate_dn = p.h_dn - zi; }});
+  H.push({k:"tp_up", lab:"upper plate inner face", m:"z", pos:() => [(root(p.up)[0] + p.r_out - p.t_shell) / 2 + 6, zu], set:(r, z) => p.t_plate_up = p.h_up + z});
+  H.push({k:"tp_dn", lab:"lower plate inner face", m:"z", pos:() => [(root(p.dn)[0] + p.r_out - p.t_shell) / 2 + 6, zd], set:(r, z) => p.t_plate_dn = p.h_dn - z});
+  for (const [side, sg] of [["up", -1], ["dn", 1]]) {
+    const q = p[side];
+    H.push({k:side + "_face", lab:side + " pole face", m:"rz", pos:() => [q.r_face, sg * q.gap], set:(r, z) => { q.r_face = r; q.gap = Math.max(0.01, sg * z); }});
+    q.flank.forEach((pt, i) => H.push({k:side + "_f" + i, lab:i === q.flank.length - 1 ? side + " pole root" : side + " knee " + (i + 1), m:"rz",
+      pos:() => [q.flank[i][0], sg * q.flank[i][1]], set:(r, z) => { q.flank[i] = [r, sg * z]; }}));
+  }
+  if (!$("coilFill").checked) {
+    H.push({k:"coil_a", lab:"coil corner", m:"rz", pos:() => { const c = coilRect(p); return [c[0], c[2]]; }, set:(r, z) => { p.coil_r0 = r; p.coil_d_up = -z; }});
+    H.push({k:"coil_b", lab:"coil corner", m:"rz", pos:() => { const c = coilRect(p); return [c[1], c[3]]; }, set:(r, z) => { p.coil_r1 = r; p.coil_d_dn = z; }});
+  }
+  return H;
+}
+
+// ---------------------------------------------------------------- param form
+const FIELDS = [["name", "name (coil / excitation key)", "text"], ["z_c", "z_c: gap centre on the optical axis"],
+  ["r_bore", "bore radius r_bore (axis → iron)"], ["up.r_bore", "upper bore (empty = r_bore)"], ["dn.r_bore", "lower bore (empty = r_bore)"], ["r_out", "outer radius r_out"], ["t_shell", "shell thickness t_shell"],
+  ["h_up", "upper half-height h_up"], ["h_dn", "lower half-height h_dn"], ["t_plate_up", "upper plate thickness"], ["t_plate_dn", "lower plate thickness"],
+  ["up.gap", "upper gap (to centre)"], ["up.r_face", "upper face outer r"], ["dn.gap", "lower gap (to centre)"], ["dn.r_face", "lower face outer r"],
+  ["mur", "μr (linear iron)"], ["r_track", "tracking radius (empty = smallest bore)"], ["margin_z", "air margin in z (FE box)"], ["margin_r", "air margin in r (FE box)"]];
+const COILF = [["coil_r0", "coil inner r"], ["coil_r1", "coil outer r"], ["coil_d_up", "coil top (above centre)"], ["coil_d_dn", "coil bottom (below centre)"]];
+const getK = (p, k) => k.split(".").reduce((o, s) => o[s], p);
+const setK = (p, k, v) => { const s = k.split("."); const o = s.slice(0, -1).reduce((o, s) => o[s], p); o[s[s.length - 1]] = v; };
+function buildForm() {
+  const f = $("pform"); f.innerHTML = "";
+  const add = (k, lab, val, on, type = "number") => {
+    const d = document.createElement("div"); d.className = "row";
+    d.innerHTML = `<label>${lab}</label><input type="${type}" step="0.1" value="${val ?? ""}">`;
+    d.querySelector("input").addEventListener("change", e => on(type === "text" ? e.target.value : e.target.value === "" ? null : +e.target.value));
+    f.appendChild(d);
+  };
+  for (const [k, lab, type] of FIELDS) add(k, lab, type === "text" ? getK(P, k) : fmt(getK(P, k)), v => { setK(P, k, v); redraw(); run(); }, type);
+  for (const side of ["up", "dn"]) P[side].flank.forEach((pt, i) => {
+    add(`${side}${i}r`, `${side} flank pt ${i + 1} r`, fmt(pt[0]), v => { pt[0] = v; redraw(); run(); });
+    add(`${side}${i}d`, `${side} flank pt ${i + 1} d`, fmt(pt[1]), v => { pt[1] = v; redraw(); run(); });
+  });
+  if (!$("coilFill").checked) for (const [k, lab] of COILF) add(k, lab, fmt(coilVal(k)), v => { P[k] = v; redraw(); run(); });
+}
+function coilVal(k) { const c = coilRect(P); return {coil_r0:c[0], coil_r1:c[1], coil_d_up:-c[2], coil_d_dn:c[3]}[k]; }
+const fmt = v => v == null ? null : Math.round(v * 1000) / 1000;
+
+// ---------------------------------------------------------------- SVG helpers
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; }
+function box(svg) { const r = svg.getBoundingClientRect(); return [r.width, r.height]; }
+
+// geometry view: r to the right, z down (beam direction), equal aspect
+let GV = null;
+function geoView() {
+  const svg = $("geo"), [W, H] = box(svg), m = 28;
+  let r1 = P.r_out + (P.margin_r ?? 25), z0 = -P.h_up - (P.margin_z ?? 15), z1 = P.h_dn + (P.margin_z ?? 15);
+  if ($("zoomBore").checked) {           // pole-piece region only
+    const rz = Math.max(P.up.r_face, P.dn.r_face) * 1.6;
+    r1 = Math.max(rz, 4 * Math.min(bore(P, "up"), bore(P, "dn"))); z0 = -Math.max(P.up.gap * 3, r1 * 0.6); z1 = Math.max(P.dn.gap * 3, r1 * 0.6);
+  }
+  const s = Math.min((W - 2 * m - 50) / (r1 + 4), (H - 2 * m) / (z1 - z0));
+  return {W, H, s, r1, z0, z1, X: r => m + (r + 4) * s, Y: z => m + (z - z0) * s, R: x => (x - m) / s - 4, Z: y => (y - m) / s + z0};
+}
+function redraw() {
+  const svg = $("geo"); svg.innerHTML = "";
+  if (svg.getBoundingClientRect().width < 20) return;     // hidden (3D tab): nothing to draw
+  GV = geoView(); const {W, H, X, Y} = GV;
+  el("rect", {x:0, y:0, width:W, height:H, fill:"transparent"}, svg);
+  const g = el("g", {}, svg);
+  el("line", {x1:X(0), x2:X(0), y1:0, y2:H, class:"axis"}, g);
+  el("text", {x:X(0) + 4, y:14, class:"tick"}, g).textContent = "axis ↓ beam direction";
+  for (const z of niceTicks(GV.z0, GV.z1, 10)) {
+    el("text", {x:2, y:Y(z) + 3, class:"tick"}, g).textContent = z;
+  }
+  for (const r of niceTicks(0, GV.r1, 6)) el("text", {x:X(r) - 6, y:H - 4, class:"tick"}, g).textContent = r;
+  el("text", {x:W - 70, y:14, class:"tick"}, g).textContent = "r (mm) →";
+  const pts = A => A.map(([r, z]) => `${X(r).toFixed(1)},${Y(z).toFixed(1)}`).join(" ");
+  const shapes = el("g", {"clip-path":"url(#vclip)"}, g);
+  el("polygon", {points:pts(ironPoly(P)), class:"iron"}, shapes);
+  const c = coilRect(P);
+  el("polygon", {points:pts([[c[0], c[2]], [c[1], c[2]], [c[1], c[3]], [c[0], c[3]]]), class:"coil"}, shapes);
+  el("text", {x:X((c[0] + c[1]) / 2) - 12, y:Y((c[2] + c[3]) / 2), class:"tip"}, g).textContent = "coil";
+  const fresh = RES && RES.geomKey === JSON.stringify(P);
+  svg.classList.toggle("fieldon", !!(fresh && $("showB").checked));
+  const clip = el("clipPath", {id:"vclip"}, el("defs", {}, svg));
+  el("rect", {x:X(-4), y:Y(GV.z0), width:X(GV.r1) - X(-4), height:Y(GV.z1) - Y(GV.z0)}, clip);
+  const under = el("g", {"clip-path":"url(#vclip)"}, g), over = el("g", {"clip-path":"url(#vclip)"}, g);
+  g.insertBefore(under, g.firstChild);       // field image below the iron/coil outlines
+  if (fresh && $("showB").checked) {
+    const F = $("zoomBore").checked ? RES.field_zoom : RES.field, [ra, rb, za, zb] = F.extent_mm;
+    const ax = $("bScale").value === "axis";
+    el("image", {href:ax ? F.png_axis : F.png, x:X(ra), y:Y(za), width:X(rb) - X(ra), height:Y(zb) - Y(za), preserveAspectRatio:"none"}, under);
+    colorbar(svg, (ax ? F.baxis_per_At : F.bmax_per_At) * Math.abs(+$("NI").value), ax);
+  }
+  if (fresh && $("showMesh").checked) {
+    const V = RES.mesh.v; let d = "";
+    for (const [a, b, c] of RES.mesh.t)
+      d += `M${X(V[a][0]).toFixed(1)},${Y(V[a][1]).toFixed(1)}L${X(V[b][0]).toFixed(1)},${Y(V[b][1]).toFixed(1)}L${X(V[c][0]).toFixed(1)},${Y(V[c][1]).toFixed(1)}Z`;
+    el("path", {d, class:"mesh"}, over);
+  }
+  if (fresh && $("showFlux").checked)
+    for (const L of ($("zoomBore").checked ? RES.flux_lines_zoom : RES.flux_lines)) {
+      const q = pts(L);
+      if ($("showB").checked) el("polyline", {points:q, class:"fluxh"}, over);   // dark halo: readable on any colour
+      el("polyline", {points:q, class:"flux"}, over);
+    }
+  g.appendChild(over);
+  if ($("showMat").checked) drawMaterials(svg);
+  const hg = el("g", {}, svg);
+  for (const h of handles(P)) {
+    const [r, z] = h.pos();
+    if (r > GV.r1 || z < GV.z0 || z > GV.z1) continue;     // outside the (zoomed) view
+    const c = el("circle", {cx:X(r), cy:Y(z), r:h.m === "rz" ? 6 : 5, class:"h " + h.m}, hg);
+    const t = el("title", {}, c); t.textContent = `${h.lab}  (r=${fmt(r)}, z=${fmt(z)})`;
+    c.addEventListener("pointerdown", e => startDrag(e, h, c));
+  }
+}
+// ---------------------------------------------------------------- material annotations
+// What the field solve assumes for each region (temray/fem.py), and what the original
+// temray model (tem200.circuits / fields.py) used.  The slide names no material.
+const MATERIALS = () => [
+  {key:"iron", n:1, sw:"var(--iron)", now:`iron (yoke + pole pieces): linear, μr = ${P.mur ?? 4000}, no saturation (B-H not modelled)`, orig:"original temray: same, linear μr = 4000"},
+  {key:"coil", n:2, sw:"var(--coil)", now:"coil: uniform current density NI / area, μr = 1 (copper itself not modelled)", orig:"original: same (current region, μr = 1)"},
+  {key:"air", n:3, sw:"none", now:"air / vacuum (bore, gap, pole window): μr = 1", orig:"original: same · slide: light-purple window, no material named → treated as air"},
+  {key:"box", n:4, sw:"edge", now:"outer edge of the FE box: A_φ = 0 (flux confined to the box)", orig:"original: same box condition"},
+];
+function drawMaterials(svg) {
+  const {X, Y, W, H} = GV, g = el("g", {class:"mat"}, svg);
+  const c = coilRect(P), rbu = bore(P, "up"), rbd = bore(P, "dn"), ro = P.r_out;
+  const mark = (r, z, n) => {                        // numbered marker on a region
+    const x = X(r), y = Y(z);
+    if (x < 8 || x > W - 8 || y < 8 || y > H - 8) return;
+    el("circle", {cx:x, cy:y, r:8, fill:"var(--panel)", stroke:"var(--ink)", "stroke-width":1.2}, g);
+    el("text", {x, y:y + 4, "text-anchor":"middle", class:"hd"}, g).textContent = n;
+  };
+  mark((rbu + ro) / 2, -P.h_up + P.t_plate_up / 2, 1);                         // upper plate
+  mark(Math.max(P.up.r_face, rbu) * 0.5 + root(P.up)[0] * 0.5, -(P.up.gap + root(P.up)[1]) / 2 - 1.5, 1);   // pole piece
+  mark(ro - P.t_shell / 2, (c[2] + c[3]) / 2 + 8, 1);                           // shell
+  mark((c[0] + c[1]) / 2, (c[2] + c[3]) / 2 - 8, 2);
+  mark((Math.max(P.up.r_face, P.dn.r_face) + c[0]) / 2, 0, 3);                 // pole window
+  mark(Math.min(rbu, rbd) / 2, -P.h_up + 6, 3);                                // bore
+  mark(ro + (P.margin_r ?? 25) - 2, -P.h_up - (P.margin_z ?? 15) + 2, 4);     // box corner
+  // legend box
+  const rows = MATERIALS(), lx = 10, lh = 14, bw = Math.min(W - 20, 520), by = H - 14 - lh * (2 * rows.length + 1.6);
+  el("rect", {x:lx, y:by, width:bw, height:lh * (2 * rows.length + 1.6), rx:5, class:"box"}, g);
+  el("text", {x:lx + 8, y:by + 14, class:"hd"}, g).textContent = "Materials: this model  ·  original temray (tem200.py / fields.py)  ·  slide";
+  rows.forEach((m, i) => {
+    const y = by + 14 + lh * (1 + 2 * i);
+    el("circle", {cx:lx + 14, cy:y + 2, r:7, fill:"var(--panel)", stroke:"var(--ink)"}, g);
+    el("text", {x:lx + 14, y:y + 5.5, "text-anchor":"middle", class:"hd"}, g).textContent = m.n;
+    if (m.sw === "edge") el("rect", {x:lx + 26, y:y - 7, width:10, height:10, fill:"none", stroke:"var(--ink)", "stroke-dasharray":"2 2"}, g);
+    else el("rect", {x:lx + 26, y:y - 7, width:10, height:10, fill:m.sw === "none" ? "var(--panel)" : m.sw, stroke:"var(--ink)", "stroke-width":.6}, g);
+    el("text", {x:lx + 42, y:y + 2, class:"t"}, g).textContent = m.now;
+    el("text", {x:lx + 42, y:y + lh, class:"m"}, g).textContent = m.orig;
+  });
+}
+
+let drag = null;
+function startDrag(e, h, c) {
+  // listeners live on window: redraw() replaces the handle element during the drag
+  e.preventDefault(); c.classList.add("drag");
+  drag = {h};
+  const move = ev => {
+    const pt = $("geo").getBoundingClientRect();
+    let r = GV.R(ev.clientX - pt.left), z = GV.Z(ev.clientY - pt.top);
+    r = Math.max(0.05, Math.round(r * 20) / 20); z = Math.round(z * 20) / 20;
+    const [r0, z0] = h.pos();
+    h.set(h.m === "z" ? r0 : r, h.m === "r" ? z0 : z);
+    redraw();
+    const [rr, zz] = h.pos();
+    const t = el("text", {x:GV.X(rr) + 10, y:GV.Y(zz) - 10, class:"tip"}, $("geo"));
+    t.textContent = `${h.lab}: r=${fmt(rr)} z=${fmt(zz)}`;
+  };
+  const up = () => {
+    window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up);
+    drag = null; buildForm(); redraw(); run();
+  };
+  window.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
+}
+
+// ---------------------------------------------------------------- simulate
+function beam() {
+  return {kV:+$("kV").value, NI:+$("NI").value, n_rays:+$("nrays").value, drift_mm:+$("drift").value};
+}
+function run() {
+  clearTimeout(pending);
+  pending = setTimeout(async () => {
+    const my = ++seq, st = $("status");
+    st.className = "st"; st.textContent = "computing…"; $("rayP").classList.add("busy");
+    const body = {params:JSON.parse(JSON.stringify(P)), beam:beam(), refine:+$("refine").value, ensemble:ens(),
+                  flux_density:+$("fluxDens").value || 1};
+    try {
+      const r = await (await fetch("/api/simulate", {method:"POST", body:JSON.stringify(body)})).json();
+      if (my !== seq) return;
+      $("rayP").classList.remove("busy");
+      if (!r.ok) { st.className = "st bad"; st.textContent = "invalid parameters: " + r.error; return; }
+      r.geomKey = JSON.stringify(P); RES = r;
+      const s = r.summary;
+      st.textContent = `done · ${r.cached ? "field from cache" : "FE " + s.t_solve.toFixed(2) + " s"} · trace ${(s.t_trace * 1e3).toFixed(0)} ms · ${s.elements} elements`;
+      redraw(); drawRays(); drawSummary(); drawDist(); drawPhase(); drawMat3d(); drawIncident(); if (window.update3D) window.update3D();
+    } catch (e) { if (my === seq) { st.className = "st bad"; st.textContent = "server error: " + e; } }
+  }, 120);
+}
+function drawSummary() {
+  const s = RES.summary, b = beam();
+  const rows = [["peak axial Bz", s.peak_B.toFixed(4) + " T"], ["peak position z", s.z_peak.toFixed(2) + " mm"],
+    ["focal length f (paraxial)", s.focal_length_mm == null ? "∞" : s.focal_length_mm.toFixed(3) + " mm"],
+    ["image-side focus z", s.image_focus_mm == null ? "∞" : s.image_focus_mm.toFixed(3) + " mm"],
+    ["Larmor rotation", s.larmor_deg.toFixed(2) + "°"], ["Ampère check ∫Bz/μ0NI", s.ampere_check.toFixed(4)],
+    ["iron |B| 99% / max", `${s.iron_B_99.toFixed(2)} / ${s.iron_B_max.toFixed(2)} T`], ["transmission", (100 * s.transmitted).toFixed(1) + " %"]];
+  $("sum").innerHTML = rows.map(([a, v]) => `<tr><td>${a}</td><td>${v}</td></tr>`).join("") +
+    (s.iron_B_max > 1.8 ? `<tr><td colspan=2 class="warn">iron |B| &gt; 1.8 T: linear-iron model no longer trustworthy (real iron saturates)</td></tr>` : "");
+}
+
+// ray view: z vertical (same direction as geometry), u (Larmor frame, µm) horizontal; Bz overlaid
+function drawRays() {
+  const svg = $("ray"); svg.innerHTML = ""; if (!RES || svg.getBoundingClientRect().width < 20) return;
+  const [W, H] = box(svg), m = {l:46, r:46, t:30, b:30};
+  const z = RES.rays.z, zmin = z[0], zmax = z[z.length - 1];
+  let umax = 1;
+  for (const U of RES.rays.u_um) for (const v of U) if (v != null) umax = Math.max(umax, Math.abs(v));
+  const rt = RES.summary.r_track_mm * 1e3; umax = Math.min(umax * 1.08, rt * 1.05);
+  const X = u => m.l + (u + umax) / (2 * umax) * (W - m.l - m.r), Y = zz => m.t + (zz - zmin) / (zmax - zmin) * (H - m.t - m.b);
+  const bmax = Math.max(1e-9, ...RES.axis.Bz.map(Math.abs));
+  const XB = b => m.l + (b / bmax) * 0.45 * (W - m.l - m.r) + 0.5 * (W - m.l - m.r);
+  // frame + ticks
+  el("rect", {x:m.l, y:m.t, width:W - m.l - m.r, height:H - m.t - m.b, fill:"none", class:"grid"}, svg);
+  const zs = niceTicks(zmin, zmax, 8);
+  for (const t of zs) { el("line", {x1:m.l, x2:W - m.r, y1:Y(t), y2:Y(t), class:"grid"}, svg); el("text", {x:4, y:Y(t) + 3, class:"tick"}, svg).textContent = t; }
+  for (const t of niceTicks(-umax, umax, 6)) el("text", {x:X(t) - 10, y:H - 10, class:"tick"}, svg).textContent = t;
+  el("text", {x:m.l, y:16, class:"tick"}, svg).textContent = "Rays in the Larmor frame: u (µm) across, z (mm) down = beam direction";
+  
+  el("line", {x1:X(0), x2:X(0), y1:m.t, y2:H - m.b, class:"grid", "stroke-dasharray":"4 3"}, svg);
+  // lens field region and paraxial focus
+  const [za, zb] = RES.summary.z_range_mm;
+  el("rect", {x:m.l, y:Y(za), width:W - m.l - m.r, height:Y(zb) - Y(za), fill:"var(--accent)", opacity:0.05}, svg);
+  if (RES.summary.image_focus_mm != null && RES.summary.image_focus_mm > zmin && RES.summary.image_focus_mm < zmax && $("eProf").value !== "point") {
+    const yf = Y(RES.summary.image_focus_mm);
+    el("line", {x1:m.l, x2:W - m.r, y1:yf, y2:yf, stroke:"var(--ray)", "stroke-dasharray":"2 3"}, svg);
+    el("text", {x:W - m.r - 110, y:yf - 4, class:"tip"}, svg).textContent = "paraxial focus";
+  }
+  // Bz(z)
+  el("polyline", {points:RES.axis.z.map((zz, i) => `${XB(RES.axis.Bz[i]).toFixed(1)},${Y(zz).toFixed(1)}`).join(" "), class:"bzl"}, svg);
+  el("text", {x:XB(bmax) - 50, y:Y(RES.summary.z_peak) - 6, class:"tip"}, svg).textContent = `Bz peak ${bmax.toFixed(3)} T`;
+  // rays
+  for (const U of RES.rays.u_um) {
+    let d = "", pen = false;
+    U.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? "L" : "M") + X(v).toFixed(1) + "," + Y(z[i]).toFixed(1); pen = true; });
+    el("path", {d, class:"rayl"}, svg);
+  }
+  if (RES.ensemble) for (const [zz, lab] of [[RES.ensemble.z_in_mm, "ensemble in"], [RES.ensemble.z_out_mm, "ensemble out"]])
+    if (zz >= zmin && zz <= zmax) { el("line", {x1:m.l, x2:W - m.r, y1:Y(zz), y2:Y(zz), stroke:"#2a9d6f", "stroke-width":1.5}, svg);
+      el("text", {x:m.l + 4, y:Y(zz) - 4, class:"tip"}, svg).textContent = lab; }
+  for (const [zc] of RES.rays.crossings) el("circle", {cx:X(0), cy:Y(zc), r:2.2, class:"cross"}, svg);
+  el("text", {x:W - m.r + 4, y:m.t + 10, class:"tick"}, svg).textContent = "Bz";
+}
+function colorbar(svg, bmax, clipped) {
+  const [W, H] = box(svg), x = W - 40, y0 = 40, h = Math.min(220, H - 80);
+  const gr = el("linearGradient", {id:"cb", x1:0, y1:1, x2:0, y2:0}, el("defs", {}, svg));
+  ["#000004", "#420a68", "#932667", "#dd513a", "#fca50a", "#fcffa4"].forEach((c, i) => el("stop", {offset:i / 5, "stop-color":c}, gr));
+  el("rect", {x, y:y0, width:12, height:h, fill:"url(#cb)", stroke:"var(--line)"}, svg);
+  el("text", {x:x - 6, y:y0 - 8, class:"tick"}, svg).textContent = "|B| (T)";
+  for (const f of [0, 0.5, 1]) el("text", {x:x + 15, y:y0 + h * (1 - f) + 3, class:"tick"}, svg).textContent = (f === 1 && clipped ? "≥" : "") + (f * bmax).toFixed(2);
+  if (clipped) el("text", {x:x - 30, y:y0 + h + 14, class:"tick"}, svg).textContent = "max = axis peak";
+}
+function niceTicks(a, b, n) {
+  const st = Math.pow(10, Math.floor(Math.log10((b - a) / n))), e = (b - a) / n / st;
+  const step = st * (e > 5 ? 10 : e > 2 ? 5 : e > 1 ? 2 : 1), out = [];
+  for (let t = Math.ceil(a / step) * step; t <= b + 1e-9; t += step) out.push(+t.toFixed(6));
+  return out;
+}
+
+// ---------------------------------------------------------------- controls
+$("NIr").oninput = e => { $("NI").value = e.target.value; run(); };
+for (const id of ["showB", "showMesh", "showFlux", "zoomBore", "showMat", "bScale"]) $(id).onchange = () => redraw();
+// ---------------------------------------------------------------- hover probe: FE field under the cursor
+function inPoly(r, z, A) {
+  let c = false;
+  for (let i = 0, j = A.length - 1; i < A.length; j = i++)
+    if ((A[i][1] > z) !== (A[j][1] > z) && r < (A[j][0] - A[i][0]) * (z - A[i][1]) / (A[j][1] - A[i][1]) + A[i][0]) c = !c;
+  return c;
+}
+let probeBusy = false, probeNext = null;
+$("geo").addEventListener("pointermove", ev => {
+  if (drag || !RES || RES.geomKey !== JSON.stringify(P)) return;
+  const b = $("geo").getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top;
+  probeNext = {x, y, r:GV.R(x), z:GV.Z(y)};
+  if (!probeBusy) doProbe();
+});
+$("geo").addEventListener("pointerleave", () => { probeNext = null; const o = $("geo").querySelector(".probe"); if (o) o.remove(); });
+async function doProbe() {
+  const q = probeNext; if (!q) return;
+  probeNext = null; probeBusy = true;
+  try {
+    const NI = +$("NI").value;
+    const r = await (await fetch("/api/probe", {method:"POST", body:JSON.stringify({id:RES.solve_id, r_mm:q.r, z_mm:q.z, NI})})).json();
+    showProbe(q, r);
+  } finally { probeBusy = false; if (probeNext) doProbe(); }
+}
+function showProbe(q, r) {
+  const svg = $("geo"); let o = svg.querySelector(".probe"); if (o) o.remove();
+  o = el("g", {class:"probe"}, svg);
+  const c = coilRect(P);
+  const region = q.r < 0 ? "" : inPoly(q.r, q.z, ironPoly(P)) ? "iron" :
+    (q.r >= c[0] && q.r <= c[1] && q.z >= c[2] && q.z <= c[3]) ? "coil" : q.r <= Math.min(bore(P, "up"), bore(P, "dn")) && Math.abs(q.z) < Math.max(P.up.gap, P.dn.gap) ? "gap (air)" : "air";
+  const lines = [`r = ${q.r.toFixed(3)} mm   z = ${q.z.toFixed(3)} mm`, region ? `region: ${region}` : ""];
+  if (r.ok) lines.push(`|B| = ${r.B.toFixed(4)} T`, `B_r = ${r.Br.toFixed(4)} T`, `B_z = ${r.Bz.toFixed(4)} T`);
+  else lines.push(r.error);
+  const [W, H] = box(svg), w = 190, h = 16 * lines.filter(Boolean).length + 8;
+  const bx = q.x + w + 16 > W ? q.x - w - 12 : q.x + 12, by = Math.min(q.y + 12, H - h - 4);
+  el("line", {x1:q.x - 7, x2:q.x + 7, y1:q.y, y2:q.y}, o); el("line", {x1:q.x, x2:q.x, y1:q.y - 7, y2:q.y + 7}, o);
+  el("rect", {x:bx, y:by, width:w, height:h, rx:4}, o);
+  lines.filter(Boolean).forEach((t, i) => { el("text", {x:bx + 7, y:by + 17 + 16 * i}, o).textContent = t; });
+}
+$("NI").onchange = e => { $("NIr").value = e.target.value; run(); };
+for (const id of ["kV", "nrays", "drift", "refine"]) $(id).onchange = run;
+$("coilFill").onchange = e => {
+  if (e.target.checked) { for (const [k] of COILF) P[k] = null; }
+  else { for (const [k] of COILF) P[k] = coilVal(k); }
+  buildForm(); redraw(); run();
+};
+function addFlank(side) {
+  const q = P[side], a = q.flank.length > 1 ? q.flank[q.flank.length - 2] : [q.r_face, q.gap], b = root(q);
+  q.flank.splice(q.flank.length - 1, 0, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]); buildForm(); redraw(); run();
+}
+function delFlank(side) { const q = P[side]; if (q.flank.length > 1) { q.flank.splice(q.flank.length - 2, 1); buildForm(); redraw(); run(); } }
+$("addUp").onclick = () => addFlank("up"); $("addDn").onclick = () => addFlank("dn");
+$("delUp").onclick = () => delFlank("up"); $("delDn").onclick = () => delFlank("dn");
+$("symm").onclick = () => { P.dn = JSON.parse(JSON.stringify(P.up)); P.h_dn = P.h_up; P.t_plate_dn = P.t_plate_up;
+  if (P.coil_d_up != null) P.coil_d_dn = P.coil_d_up; buildForm(); redraw(); run(); };
+$("reset").onclick = () => { P = JSON.parse(JSON.stringify(DEF)); $("coilFill").checked = P.coil_r0 == null; buildForm(); redraw(); run(); };
+$("save").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({unit:"mm", ...P}, null, 1)], {type:"application/json"}));
+  a.download = (P.name || "lens") + "_params.json"; a.click();
+};
+$("load").onclick = () => $("file").click();
+$("file").onchange = async e => {
+  const d = JSON.parse(await e.target.files[0].text());
+  if (d.unit && d.unit !== "mm") { alert("Only parameter files with unit = mm are supported"); return; }
+  delete d.unit; P = d; $("coilFill").checked = P.coil_r0 == null; buildForm(); redraw(); run();
+};
+// ---------------------------------------------------------------- electron ensemble: in / out distributions
+function ens() {
+  return {n:+$("eN").value, profile:$("eProf").value, size_um:+$("eSize").value, angular:$("eAng").value,
+          alpha_mrad:+$("eAlpha").value, tilt_mrad:+$("eTilt").value, tilt_y_mrad:+$("eTiltY").value,
+          x0_um:+$("eX0").value, y0_um:+$("eY0").value, dE_eV:+$("eDE").value, seed:+$("eSeed").value,
+          z_in_mm:$("eZin").value === "" ? null : +$("eZin").value, out:$("eOut").value, z_out_mm:+$("eZout").value,
+          n_paths:VIEW3D ? +$("nPaths").value : 0};
+}
+function ensUI() {
+  const pr = $("eProf").value, an = $("eAng").value;
+  $("rowSize").hidden = pr === "point";
+  $("eSizeLab").innerHTML = (pr === "gaussian" ? "σ per axis" : "Disc radius") + " <small>µm</small>";
+  $("rowEA").hidden = an === "parallel";
+  $("eALab").innerHTML = (an === "gaussian" ? "σ slope per axis" : "Half-angle") + " <small>mrad</small>";
+  $("rowZout").hidden = $("eOut").value !== "custom";
+}
+for (const id of ["eN", "eSize", "eAlpha", "eTilt", "eTiltY", "eX0", "eY0", "eDE", "eZin", "eZout", "eSeed"]) $(id).onchange = run;
+for (const id of ["eAng", "eOut"]) $(id).onchange = () => { ensUI(); run(); };
+$("eProf").onchange = () => {
+  if ($("eProf").value === "point") {            // a point source only makes sense with a cone of angles, imaged
+    if ($("eAng").value === "parallel") { $("eAng").value = "cone"; if (!(+$("eAlpha").value > 0)) $("eAlpha").value = 5; }
+    if ($("eZin").value === "") $("eZin").value = -80;
+    if ($("eOut").value === "focus") $("eOut").value = "image";
+  }
+  ensUI(); syncMirrors(); run();
+};
+let TAB = "rays", VIEW3D = false;
+function setView(v3) {
+  VIEW3D = v3; $("tab2d").classList.toggle("on", !v3); $("tab3d").classList.toggle("on", v3);
+  $("geo").style.display = v3 ? "none" : ""; $("v3").hidden = !v3; $("lay2d").style.display = v3 ? "none" : "contents";
+  document.querySelector("main").classList.toggle("m3d", v3);
+  if (v3) { if (!window.update3D) import("/view3d.js").catch(e => { $("v3msg").textContent = "3D view needs internet (three.js from cdn.jsdelivr.net): " + e; }); run(); }
+  else { redraw(); drawRays(); drawDist(); }
+}
+$("tab2d").onclick = () => setView(false); $("tab3d").onclick = () => setView(true);
+// quick electron controls in the 3D overlay mirror the left-panel inputs
+for (const q of document.querySelectorAll("#ctl3d [data-m]")) {
+  q.value = $(q.dataset.m).value;
+  q.addEventListener("change", () => { const t = $(q.dataset.m); t.value = q.value; t.dispatchEvent(new Event("change")); });
+}
+function syncMirrors() { for (const q of document.querySelectorAll("#ctl3d [data-m]")) if (document.activeElement !== q) q.value = $(q.dataset.m).value; }
+document.addEventListener("change", e => { if (!e.target.closest("#ctl3d")) syncMirrors(); });
+$("nPaths").onchange = run;
+$("fluxDens").onchange = run;                    // contours only, the field is not re-solved
+// detector = ensemble output plane (custom z)
+function setDetector(z, now) {
+  $("eOut").value = "custom"; $("eZout").value = (+z).toFixed(2); ensUI(); $("dZ").value = (+z).toFixed(2); $("dZr").value = z;
+  if (now) run();
+}
+$("dZ").onchange = () => setDetector(+$("dZ").value, true);
+$("dZr").oninput = () => setDetector(+$("dZr").value, true);
+function setTab(t) {
+  TAB = t;
+  for (const [id, k] of [["tabRays", "rays"], ["tabDist", "dist"], ["tabPhase", "phase"]]) $(id).classList.toggle("on", t === k);
+  $("ray").style.display = t === "rays" ? "" : "none"; $("distP").hidden = t !== "dist"; $("phaseP").hidden = t !== "phase";
+  $("colorBy").style.display = t === "dist" ? "" : "none";     // electron colouring only means something for the scatter plots
+  ({rays:drawRays, dist:drawDist, phase:drawPhase})[t]();
+}
+$("colorBy").style.display = "none";                            // start tab is "Trajectories"
+$("tabRays").onclick = () => setTab("rays"); $("tabDist").onclick = () => setTab("dist"); $("tabPhase").onclick = () => setTab("phase");
+$("colorBy").onchange = () => drawDist();
+
+function colorFor(v) {          // viridis-like ramp, v in [0, 1]
+  const C = [[68, 1, 84], [59, 82, 139], [33, 145, 140], [94, 201, 98], [253, 231, 37]];
+  const t = Math.min(0.9999, Math.max(0, v)) * (C.length - 1), i = Math.floor(t), f = t - i;
+  return `rgb(${C[i].map((c, k) => Math.round(c + f * (C[i + 1][k] - c))).join(",")})`;
+}
+function drawDist() {
+  if (TAB !== "dist" || !RES || !RES.ensemble) return;
+  const E = RES.ensemble, cv = $("dist"), dpr = window.devicePixelRatio || 1;
+  const W = cv.clientWidth, H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext("2d"); g.scale(dpr, dpr); g.clearRect(0, 0, W, H);
+  const css = getComputedStyle(document.body), ink = css.getPropertyValue("--ink"), mute = css.getPropertyValue("--mute"), line = css.getPropertyValue("--line");
+  // colour key from the INPUT electron (same electron keeps its colour in the output plots)
+  // point source: all start at r = 0, so key the colour (and the IN x–y panel) on the initial direction
+  const pointSrc = E.stats_in.r_rms_um < 1e-9;
+  const r0 = E.p_in.map(p => pointSrc ? Math.hypot(p[2], p[3]) : Math.hypot(p[0], p[1])), rmax = Math.max(1e-12, ...r0);
+  const col = E.p_in.map((p, i) => $("colorBy").value === "r0" ? colorFor(r0[i] / rmax)
+              : $("colorBy").value === "phi0" ? `hsl(${(Math.atan2(pointSrc ? p[3] : p[1], pointSrc ? p[2] : p[0]) * 180 / Math.PI + 360) % 360},70%,50%)` : "#2463a6");
+  const panels = [
+    pointSrc ? {t:`IN  x'–y'  (point src, z = ${E.z_in_mm.toFixed(0)} mm)`, P:E.p_in, a:2, b:3, ux:"x' (mrad)", uy:"y' (mrad)", eq:true}
+             : {t:`IN  x–y  (z = ${E.z_in_mm.toFixed(1)} mm)`, P:E.p_in, a:0, b:1, ux:"x (µm)", uy:"y (µm)", eq:true},
+    {t:`OUT x–y  (z = ${E.z_out_mm.toFixed(2)} mm)`, P:E.p_out, a:0, b:1, ux:"x (µm)", uy:"y (µm)", eq:true},
+    {t:"IN  phase space x–x'", P:E.p_in, a:0, b:2, ux:"x (µm)", uy:"x' (mrad)"},
+    {t:"OUT phase space x–x'", P:E.p_out, a:0, b:2, ux:"x (µm)", uy:"x' (mrad)"}];
+  const pw = W / 2, ph = H / 2, m = {l:52, r:10, t:22, b:30};
+  panels.forEach((pn, k) => {
+    const ox = (k % 2) * pw, oy = Math.floor(k / 2) * ph, iw = pw - m.l - m.r, ih = ph - m.t - m.b;
+    const xs = [], ys = [];
+    for (const p of pn.P) if (p[pn.a] != null && p[pn.b] != null) { xs.push(p[pn.a]); ys.push(p[pn.b]); }
+    const ext = v => { let lo = Math.min(...v), hi = Math.max(...v); if (!(hi > lo)) { const c = isFinite(lo) ? lo : 0, d = Math.max(Math.abs(c) * 0.1, 1); lo = c - d; hi = c + d; } const pad = 0.06 * (hi - lo); return [lo - pad, hi + pad]; };
+    let [x0, x1] = xs.length ? ext(xs) : [-1, 1], [y0, y1] = ys.length ? ext(ys) : [-1, 1];
+    if (pn.eq) {                // equal aspect for x–y
+      const sx = iw / (x1 - x0), sy = ih / (y1 - y0), s = Math.min(sx, sy);
+      const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; x0 = cx - iw / s / 2; x1 = cx + iw / s / 2; y0 = cy - ih / s / 2; y1 = cy + ih / s / 2;
+    }
+    const X = v => ox + m.l + (v - x0) / (x1 - x0) * iw, Y = v => oy + m.t + (1 - (v - y0) / (y1 - y0)) * ih;
+    g.strokeStyle = line; g.lineWidth = 1; g.strokeRect(ox + m.l, oy + m.t, iw, ih);
+    g.fillStyle = mute; g.font = "10px system-ui";
+    for (const t of niceTicks(x0, x1, 5)) { g.fillText(t, X(t) - 10, oy + m.t + ih + 13); }
+    for (const t of niceTicks(y0, y1, 5)) { g.fillText(t, ox + 4, Y(t) + 3); }
+    g.fillText(pn.ux, ox + m.l + iw - 40, oy + ph - 4);
+    g.save(); g.translate(ox + 12, oy + m.t + ih / 2 + 20); g.rotate(-Math.PI / 2); g.fillText(pn.uy, 0, 0); g.restore();
+    g.fillStyle = ink; g.font = "600 12px system-ui"; g.fillText(pn.t, ox + m.l, oy + 15);
+    g.save(); g.beginPath(); g.rect(ox + m.l, oy + m.t, iw, ih); g.clip();
+    const rad = pn.P.length > 5000 ? 1 : 1.6;
+    pn.P.forEach((p, i) => { if (p[pn.a] == null || p[pn.b] == null) return; g.fillStyle = col[i]; g.fillRect(X(p[pn.a]) - rad / 2, Y(p[pn.b]) - rad / 2, rad, rad); });
+    // centre lines through the optical axis (x = 0, y = 0 / x' = 0), drawn over the points
+    g.strokeStyle = "rgba(220,40,40,.9)"; g.lineWidth = 1; g.setLineDash([5, 4]);
+    g.beginPath();
+    if (x0 <= 0 && x1 >= 0) { g.moveTo(X(0), oy + m.t); g.lineTo(X(0), oy + m.t + ih); }
+    if (y0 <= 0 && y1 >= 0) { g.moveTo(ox + m.l, Y(0)); g.lineTo(ox + m.l + iw, Y(0)); }
+    g.stroke(); g.setLineDash([]);
+    if (xs.length) {                                  // beam centroid (text only)
+      const cx = xs.reduce((a, v) => a + v, 0) / xs.length, cy = ys.reduce((a, v) => a + v, 0) / ys.length;
+      if (pn.eq) {
+        const r = Math.hypot(cx, cy), u = pn.ux.includes("mrad") ? "mrad" : "µm";
+        g.fillStyle = ink; g.font = "11px system-ui";
+        g.fillText(`centroid (${cx.toFixed(2)}, ${cy.toFixed(2)}) ${u} · ${r.toFixed(2)} ${u} off axis`, ox + m.l + 4, oy + m.t + ih - 6);
+      }
+    }
+    g.restore();
+  });
+
+  const si = E.stats_in, so = E.stats_out, f = v => v == null ? "–" : v.toFixed(v >= 100 ? 1 : 3);
+  $("distSum").innerHTML = `<tr><td></td><td>IN</td><td>OUT</td></tr>
+    <tr><td>electrons (reached plane)</td><td>${si.n}</td><td>${so.n ?? 0}  (${(100 * E.transmission).toFixed(1)} %)</td></tr>
+    <tr><td>centroid x, y (µm)</td><td>${f(si.cx_um)}, ${f(si.cy_um)}</td><td>${f(so.cx_um)}, ${f(so.cy_um)}</td></tr>
+    <tr><td>rms radius about centroid (µm)</td><td>${f(si.r_rms_um)}</td><td>${f(so.r_rms_um)}</td></tr>
+    <tr><td>99 % radius (µm)</td><td>${f(si.r99_um)}</td><td>${f(so.r99_um)}</td></tr>
+    <tr><td>rms slope (mrad)</td><td>${f(si.a_rms_mrad)}</td><td>${f(so.a_rms_mrad)}</td></tr>
+    <tr><td colspan=3 style="color:var(--mute)">trace ${(E.t_trace * 1e3).toFixed(0)} ms · energy spread ${E.dE_rms_eV.toFixed(2)} eV rms · colours follow each electron from IN to OUT · <span style="color:#dc2828">- - -</span> optical axis (x = 0, y = 0 / x' = 0)${E.note ? " · " + E.note : ""}</td></tr>`;
+}
+
+function drawMat3d() {
+  const sw = {iron:"#9aa3ad", coil:"#c87533", air:"transparent", box:"transparent"};
+  $("mat3d").innerHTML = "<b>Materials</b> (this model · <span class='o'>original temray</span>)<br>" +
+    MATERIALS().map(m => `${m.n}. <span class="sw" style="background:${sw[m.key]}${m.key === "box" ? ";border-style:dashed" : ""}"></span>${m.now}<br>` +
+                         `<span class="o" style="margin-left:17px">${m.orig}</span>`).join("<br>");
+}
+
+// ---------------------------------------------------------------- wavefront phase: IN map, OUT wave-aberration map
+// temray/wavefront.py: phase of the coherent axisymmetric beam from the traced meridional fan.
+function interp1(xs, ys, x) {                     // linear interpolation, xs ascending
+  if (x <= xs[0]) return ys[0];
+  if (x >= xs[xs.length - 1]) return NaN;
+  let lo = 0, hi = xs.length - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (xs[m] <= x) lo = m; else hi = m; }
+  const t = (x - xs[lo]) / (xs[hi] - xs[lo]);
+  return ys[lo] + t * (ys[hi] - ys[lo]);
+}
+function drawPhase() {
+  if (TAB !== "phase" || !RES) return;
+  const F = RES.phase, cv = $("phase"), dpr = window.devicePixelRatio || 1;
+  const W = cv.clientWidth, H = cv.clientHeight; if (W < 20) return;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext("2d"); g.scale(dpr, dpr); g.clearRect(0, 0, W, H);
+  const css = getComputedStyle(document.body), ink = css.getPropertyValue("--ink"), mute = css.getPropertyValue("--mute"), line = css.getPropertyValue("--line");
+  if (!F || !F.ok) {
+    g.fillStyle = ink; g.font = "13px system-ui";
+    const msg = !F ? "Define an electron ensemble to get its phase." : "No phase map for this beam: " + F.why;
+    let y = 30; for (const part of msg.match(/.{1,70}(\s|$)/g)) { g.fillText(part.trim(), 16, y); y += 18; }
+    g.fillStyle = mute; g.fillText("Use a parallel beam (disc or Gaussian, no tilt) or an on-axis point source with a cone.", 16, y + 10);
+    $("phaseSum").innerHTML = ""; return;
+  }
+  const par = F.kind === "parallel", pu = par ? "µm" : "mrad";
+  const rmax = F.rho[F.rho.length - 1];
+  const pw = W / 2, ph = H / 2, m = {l:52, r:58, t:22, b:30};
+  // --- 2D maps (axisymmetric: value(r) revolved), with a colourbar each
+  function map(k, title, xs, vs, xlab, unitTxt) {
+    const ox = (k % 2) * pw, oy = 0, iw = pw - m.l - m.r, ih = ph - m.t - m.b, s = Math.min(iw, ih), x0 = ox + m.l, y0 = oy + m.t;
+    const R = xs[xs.length - 1] || 1, vmin = Math.min(...vs), vmax = Math.max(...vs), span = vmax - vmin || 1;
+    const npx = Math.max(32, Math.min(220, Math.floor(s)));
+    const img = g.createImageData(npx, npx);
+    for (let j = 0; j < npx; j++) for (let i = 0; i < npx; i++) {
+      const xx = ((i + 0.5) / npx * 2 - 1) * R, yy = ((j + 0.5) / npx * 2 - 1) * R, rr = Math.hypot(xx, yy);
+      const v = interp1(xs, vs, rr), q = 4 * (j * npx + i);
+      if (!isFinite(v)) { img.data[q + 3] = 0; continue; }
+      const c = colorFor((v - vmin) / span).match(/\d+/g).map(Number);
+      img.data.set([c[0], c[1], c[2], 255], q);
+    }
+    const tmp = document.createElement("canvas"); tmp.width = tmp.height = npx; tmp.getContext("2d").putImageData(img, 0, 0);
+    g.imageSmoothingEnabled = true; g.drawImage(tmp, x0, y0, s, s);
+    g.strokeStyle = line; g.strokeRect(x0, y0, s, s);
+    g.strokeStyle = "rgba(220,40,40,.9)"; g.setLineDash([5, 4]); g.beginPath();
+    g.moveTo(x0 + s / 2, y0); g.lineTo(x0 + s / 2, y0 + s); g.moveTo(x0, y0 + s / 2); g.lineTo(x0 + s, y0 + s / 2); g.stroke(); g.setLineDash([]);
+    g.fillStyle = ink; g.font = "600 12px system-ui"; g.fillText(title, ox + m.l, oy + 15);
+    g.fillStyle = mute; g.font = "10px system-ui";
+    g.fillText(`−${fmtN(R)}`, x0, y0 + s + 12); g.fillText(fmtN(R), x0 + s - 22, y0 + s + 12); g.fillText(xlab, x0 + s / 2 - 20, y0 + s + 24);
+    // colourbar
+    const cx = x0 + s + 8, ch = s;
+    for (let t = 0; t < ch; t++) { g.fillStyle = colorFor(1 - t / ch); g.fillRect(cx, y0 + t, 10, 1); }
+    g.strokeStyle = line; g.strokeRect(cx, y0, 10, ch);
+    g.fillStyle = mute; g.fillText(fmtN(vmax), cx + 13, y0 + 8); g.fillText(fmtN(vmin), cx + 13, y0 + ch); g.fillText(unitTxt, cx + 13, y0 + ch / 2);
+  }
+  function fmtN(v) { const a = Math.abs(v); return a === 0 ? "0" : a >= 1e5 || a < 1e-2 ? v.toExponential(1) : a >= 100 ? v.toFixed(0) : v.toPrecision(3); }
+  // IN: phase on the input plane vs radius on that plane
+  map(0, par ? `IN phase · plane wave · z = ${F.z_pin_mm.toFixed(1)} mm` : `IN phase · sphere · z = ${F.z_pin_mm.toFixed(1)} mm`,
+      F.u_in_um.map(Math.abs), F.phi_in_waves, "position on the IN plane (µm)", "waves");
+  // OUT: wave aberration over the pupil (start radius or start angle)
+  map(1, `OUT aberration W · ref → z = ${F.z_ref_mm.toFixed(2)} mm`, F.rho, F.W_waves,
+      par ? "start position ρ (µm)" : "start angle (mrad)", "waves");
+  // --- profiles
+  function prof(k, title, xs, ys, ys2, xlab, ylab) {
+    const ox = (k % 2) * pw, oy = ph, iw = pw - m.l - 14, ih = ph - m.t - m.b;
+    const x1 = Math.max(...xs) || 1, ymin = Math.min(...ys, ...(ys2 || ys)), ymax = Math.max(...ys, ...(ys2 || ys));
+    const y0v = ymin === ymax ? ymin - 1 : ymin, y1v = ymin === ymax ? ymax + 1 : ymax;
+    const X = v => ox + m.l + v / x1 * iw, Y = v => oy + m.t + (1 - (v - y0v) / (y1v - y0v)) * ih;
+    g.strokeStyle = line; g.strokeRect(ox + m.l, oy + m.t, iw, ih);
+    g.fillStyle = ink; g.font = "600 12px system-ui"; g.fillText(title, ox + m.l, oy + 15);
+    g.fillStyle = mute; g.font = "10px system-ui";
+    for (const t of niceTicks(0, x1, 4)) g.fillText(fmtN(t), X(t) - 8, oy + m.t + ih + 12);
+    for (const t of niceTicks(y0v, y1v, 4)) g.fillText(fmtN(t), ox + 2, Y(t) + 3);
+    g.fillText(xlab, ox + m.l + iw - 90, oy + ph - 4);
+    g.save(); g.translate(ox + 10, oy + m.t + ih / 2 + 20); g.rotate(-Math.PI / 2); g.fillText(ylab, 0, 0); g.restore();
+    const path = (ys_, col, dash) => { g.strokeStyle = col; g.setLineDash(dash); g.lineWidth = 1.6; g.beginPath(); xs.forEach((x, i) => i ? g.lineTo(X(x), Y(ys_[i])) : g.moveTo(X(x), Y(ys_[i]))); g.stroke(); g.setLineDash([]); };
+    path(ys, "#2463a6", []);
+    if (ys2) path(ys2, "#dc2828", [5, 4]);
+  }
+  prof(2, "IN phase profile", F.u_in_um.map(Math.abs), F.phi_in_waves, null, "radius on IN plane (µm)", "phase (waves)");
+  prof(3, "OUT W(pupil) · fit dashed", F.rho, F.W_waves, F.W_fit_waves, par ? "ρ (µm)" : "angle (mrad)", "W (waves)");
+  const f = (v, d = 3) => v == null ? "–" : Math.abs(v) >= 1e5 ? v.toExponential(2) : v.toFixed(d);
+  $("phaseSum").innerHTML = `
+    <tr><td>wavelength λ</td><td>${F.lam_pm.toFixed(4)} pm</td></tr>
+    <tr><td>incoming wave</td><td>${par ? "plane wave (parallel beam)" : `spherical wave from the source at z = ${F.z_in_mm.toFixed(1)} mm`}</td></tr>
+    <tr><td>reference sphere centred at</td><td>z = ${F.z_ref_mm.toFixed(3)} mm on axis (${par ? "paraxial focus" : "Gaussian image of the source"})</td></tr>
+    <tr><td>spherical aberration Cs (image side)</td><td>${f(F.Cs_mm, 1)} mm</td></tr>
+    <tr><td>best-fit defocus from that plane</td><td>${f(F.defocus_um, 2)} µm</td></tr>
+    <tr><td>W peak-to-valley / rms</td><td>${f(F.W_pv_waves, 1)} / ${f(F.W_rms_waves, 1)} waves</td></tr>
+    <tr><td>fit residual (higher orders)</td><td>${f(F.fit_resid_waves, 2)} waves</td></tr>
+    <tr><td colspan=2 style="color:var(--mute)">Geometric optics (eikonal) from ${F.n_rays} traced fan rays${F.clipped ? " — beam partly clipped by the bore" : ""}${F.gaussian ? " · Gaussian beam shown to 3σ" : ""}.
+      Exact for the coherent axisymmetric wave (Busch: no azimuthal canonical momentum); no diffraction, nominal energy only.
+      Maps are rotationally symmetric; red dashed lines = optical axis.</td></tr>`;
+}
+
+// ---------------------------------------------------------------- incident-beam preview (block ①)
+function drawIncident() {
+  if (!RES || !RES.ensemble) return;
+  const E = RES.ensemble, e = ens(), kV = +$("kV").value;
+  const lam = 1.2264e-9 / Math.sqrt(kV * 1e3 * (1 + 0.97848e-6 * kV * 1e3)) * 1e12;   // relativistic λ in pm
+  const prof = {disc:`uniform disc, radius ${e.size_um} µm`, gaussian:`Gaussian, σ = ${e.size_um} µm per axis`, point:"single point"}[e.profile];
+  const ang = {parallel:"parallel", cone:`uniform cone, half-angle ${e.alpha_mrad} mrad`, gaussian:`Gaussian, σ = ${e.alpha_mrad} mrad per axis`}[e.angular];
+  const off = e.x0_um || e.y0_um ? `, centred at (${e.x0_um}, ${e.y0_um}) µm` : ", centred on the axis";
+  const tilt = e.tilt_mrad || e.tilt_y_mrad ? `, mean tilt (${e.tilt_mrad}, ${e.tilt_y_mrad}) mrad` : "";
+  $("incTxt").innerHTML = `<b>${E.n}</b> electrons of <b>${kV} keV</b> (λ = ${lam.toFixed(3)} pm${e.dE_eV ? `, ±${e.dE_eV} eV rms` : ""}),
+    starting at <b>z = ${E.z_in_mm.toFixed(1)} mm</b>.<br>Position: ${prof}${off}. Direction: ${ang}${tilt}.`;
+  const cv = $("incPrev"), dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (W < 20) return;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext("2d"); g.scale(dpr, dpr); g.clearRect(0, 0, W, H);
+  const css = getComputedStyle(document.body), ink = css.getPropertyValue("--ink"), mute = css.getPropertyValue("--mute"), line = css.getPropertyValue("--line");
+  const panels = [{t:"x–y (µm)", a:0, b:1, eq:true}, {t:"x–x′ (µm, mrad)", a:0, b:2}];
+  panels.forEach((pn, k) => {
+    const ox = k * W / 2 + 4, w = W / 2 - 10, h = H - 20, oy = 14;
+    const xs = E.p_in.map(p => p[pn.a]), ys = E.p_in.map(p => p[pn.b]);
+    const ext = v => { let lo = Math.min(...v, 0), hi = Math.max(...v, 0); if (!(hi > lo)) { lo -= 1; hi += 1; } const d = 0.08 * (hi - lo); return [lo - d, hi + d]; };
+    let [x0, x1] = ext(xs), [y0, y1] = ext(ys);
+    if (pn.eq) { const s = Math.min(w / (x1 - x0), h / (y1 - y0)), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+      x0 = cx - w / s / 2; x1 = cx + w / s / 2; y0 = cy - h / s / 2; y1 = cy + h / s / 2; }
+    const X = v => ox + (v - x0) / (x1 - x0) * w, Y = v => oy + (1 - (v - y0) / (y1 - y0)) * h;
+    g.strokeStyle = line; g.strokeRect(ox, oy, w, h);
+    g.strokeStyle = "rgba(220,40,40,.8)"; g.setLineDash([4, 3]); g.beginPath();
+    g.moveTo(X(0), oy); g.lineTo(X(0), oy + h); g.moveTo(ox, Y(0)); g.lineTo(ox + w, Y(0)); g.stroke(); g.setLineDash([]);
+    g.fillStyle = "#2463a6";
+    const step = Math.max(1, Math.floor(xs.length / 3000));
+    for (let i = 0; i < xs.length; i += step) g.fillRect(X(xs[i]) - 0.7, Y(ys[i]) - 0.7, 1.4, 1.4);
+    g.fillStyle = ink; g.font = "600 10.5px system-ui"; g.fillText(pn.t, ox, 10);
+    g.fillStyle = mute; g.font = "9.5px system-ui";
+    g.fillText(`x ${Math.round(x0)}…${Math.round(x1)}`, ox + 2, oy + h - 3);
+  });
+}
+
+// ---------------------------------------------------------------- function-input drawer
+let DOC = [];
+function callSpec() {
+  const b = beam();
+  return {params:{unit:"mm", ...JSON.parse(JSON.stringify(P))}, NI:b.NI, refine:+$("refine").value, kV:b.kV,
+          beam:{n_rays:b.n_rays, drift_mm:b.drift_mm}, ensemble:ens()};
+}
+function valOf(key) {
+  const sp = callSpec(), p = sp.params, f = v => v == null ? "null" : typeof v === "number" ? fmt(v) : JSON.stringify(v);
+  if (key in sp && key !== "params") return f(sp[key]);
+  if (key.includes(" / ")) return key.split(" / ").map(valOf).join(" / ");
+  if (key.includes(".")) { const v = getK(p, key); return key.endsWith("flank") ? JSON.stringify(v.map(q => q.map(fmt))) : f(v); }
+  return f(p[key]);
+}
+function drawFn() {
+  if ($("fn").hidden || !P) return;
+  const sp = callSpec();
+  $("fnTab").innerHTML = "<tr><th>key</th><th>value</th><th>unit</th><th>meaning</th></tr>" +
+    DOC.map(d => `<tr><td><code>${d.key}</code></td><td class="v">${valOf(d.key)}</td><td>${d.unit}</td><td>${d.meaning}</td></tr>`).join("") +
+    `<tr class="sec"><td colspan=4>beam (GUI tracing only)</td></tr>` +
+    Object.entries(sp.beam).map(([k, v]) => `<tr><td><code>beam.${k}</code></td><td class="v">${v}</td><td></td><td></td></tr>`).join("") +
+    `<tr class="sec"><td colspan=4>electron ensemble (temray.source.make_beam; z in mm from the gap centre)</td></tr>` +
+    Object.entries(sp.ensemble).map(([k, v]) => `<tr><td><code>ensemble.${k}</code></td><td class="v">${v}</td><td></td><td></td></tr>`).join("");
+  const params = pretty(sp.params);
+  $("fnJson").textContent = pretty({params:sp.params, NI:sp.NI, refine:sp.refine, kV:sp.kV, beam:sp.beam, ensemble:sp.ensemble});
+  $("fnPy").textContent =
+`from temray.lens_model import lens_field
+
+params = ${params.replace(/null/g, "None")}
+
+B = lens_field(params, NI=${sp.NI}, refine=${sp.refine})   # FE solve once, cached
+Br, Bz = B(r, z)          # tesla; r, z in metres, z absolute (gap centre at z_c)
+print(B.optics(kV=${sp.kV}))          # focal length, focus, Larmor rotation
+col = B.column()          # temray Column for 3D ray tracing
+
+# electron ensemble (z relative to the gap centre -> add z_c)
+from temray.source import make_beam
+e = ${pretty(sp.ensemble).replace(/null/g, "None")}
+z_c = params["z_c"] * 1e-3
+z_in = z_c + (e["z_in_mm"] * 1e-3 if e["z_in_mm"] is not None else B.domain[1] - z_c)
+rays = make_beam(e["n"], T_eV=${sp.kV}e3, profile=e["profile"], size=e["size_um"] * 1e-6,
+                 angular=e["angular"], alpha=e["alpha_mrad"] * 1e-3, dE_rms=e["dE_eV"],
+                 tilt_x=e["tilt_mrad"] * 1e-3, tilt_y=e["tilt_y_mrad"] * 1e-3,
+                 x0=e["x0_um"] * 1e-6, y0=e["y0_um"] * 1e-6, seed=e["seed"], z=z_in)
+z_out = B.optics(kV=${sp.kV})["image_focus_z"]           # or any plane downstream
+col = B.column(z_source=z_in, z_end=z_out + 1e-4); col.add_monitor("out", z_out)
+x, y, nx, ny, nz, s, ok = col.trace(rays).at("out")`;
+}
+// JSON with number arrays (flank points) kept on one line
+function pretty(o) {
+  let t = JSON.stringify(o, (k, v) => typeof v === "number" ? fmt(v) : v, 1);
+  t = t.replace(/\[\s*([-\d.e,\s]+?)\s*\]/g, (m, a) => "[" + a.split(",").map(x => x.trim()).join(", ") + "]");
+  t = t.replace(/\[\s*((?:\[[^\[\]]*\],?\s*)+)\]/g, (m, a) => "[" + a.replace(/\s+/g, " ").trim() + "]");
+  return t;
+}
+const copy = t => navigator.clipboard.writeText(t);
+$("fnBtn").onclick = () => { $("fn").hidden = !$("fn").hidden; drawFn(); };
+$("fnClose").onclick = () => { $("fn").hidden = true; };
+$("cpPy").onclick = () => copy($("fnPy").textContent);
+$("cpJson").onclick = () => copy($("fnJson").textContent);
+$("dlJson").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([$("fnJson").textContent], {type:"application/json"}));
+  a.download = (P.name || "lens") + "_call.json"; a.click();
+};
+document.addEventListener("input", () => setTimeout(drawFn, 0));
+document.addEventListener("change", () => setTimeout(drawFn, 0));
+window.addEventListener("pointerup", () => setTimeout(drawFn, 0));
+
+window.addEventListener("resize", () => { if (P) { redraw(); drawRays(); drawDist(); drawPhase(); } });
+
+for (const d of document.querySelectorAll("details.blk")) {
+  try { const v = localStorage.getItem("blk:" + d.dataset.k); if (v !== null) d.open = v === "1"; } catch (e) {}
+  d.addEventListener("toggle", () => {
+    try { localStorage.setItem("blk:" + d.dataset.k, d.open ? "1" : "0"); } catch (e) {}
+    if (d.open && d.dataset.k === "inc") drawIncident();
+  });
+}
+(async () => {
+  DEF = await (await fetch("/api/default")).json();
+  DOC = await (await fetch("/api/schema")).json();
+  P = JSON.parse(JSON.stringify(DEF)); $("coilFill").checked = P.coil_r0 == null;
+  ensUI(); buildForm(); redraw(); run();
+})();
+</script>
+</body>
+</html>

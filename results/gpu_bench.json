@@ -1,0 +1,57 @@
+{
+ "gpu": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU",
+ "parity": {
+  "rays": 20000,
+  "fate_mismatches": 0,
+  "max_diff_specimen_m": 1.706071030344986e-16,
+  "max_diff_screen_m": 3.6412286414789853e-13,
+  "gpu_norm_drift": 2.220446049250313e-16,
+  "compile_s": 1.607786800013855
+ },
+ "timing": [
+  {
+   "rays": 200000,
+   "cpu_s": 1.4782515999977477,
+   "gpu": {
+    "64": {
+     "seconds": 5.983543299997109,
+     "launches": 16
+    },
+    "128": {
+     "seconds": 8.457110700008343,
+     "launches": 8
+    },
+    "256": {
+     "seconds": 13.384900499993819,
+     "launches": 4
+    },
+    "512": {
+     "seconds": 18.32165270000405,
+     "launches": 2
+    }
+   }
+  },
+  {
+   "rays": 1000000,
+   "cpu_s": 7.017949800007045,
+   "gpu": {
+    "64": {
+     "seconds": 30.05952479998814,
+     "launches": 16
+    },
+    "128": {
+     "seconds": 41.873765500000445,
+     "launches": 8
+    },
+    "256": {
+     "seconds": 66.02925300000061,
+     "launches": 4
+    },
+    "512": {
+     "seconds": 91.08763020001061,
+     "launches": 2
+    }
+   }
+  }
+ ]
+}

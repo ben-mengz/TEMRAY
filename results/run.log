@@ -1,0 +1,25 @@
+200 keV electron: gamma=1.391390 beta=0.695314 B*rho=1.64903 mT m
+field tables ready in 0.1 s (cached after the first run)
+excitations [A-turns]: {'C1': 1400.0, 'C2': 1706.043, 'OBJ': 3801.179, 'INT1': 1700.0, 'INT2': 1504.872, 'PROJ': 4000.0}
+C2 focus value 1704.36 A-t; objective M = -17.70; specimen->screen M = 2152.2, rotation 237.7 deg; back focal plane z = 0.51166
+  trim C2: 1709.4554 A-t -> area 9.41285 um^2
+  trim C2: 1706.0007 A-t -> area 1.00024 um^2
+|B| in iron, linear mu_r (99th percentile by area / singular pole-corner peak):
+   C1 0.69/1.34 T  C2 0.38/0.75 T  OBJ 1.46/3.12 T  INT1 0.59/1.08 T  INT2 0.52/0.96 T  PROJ 1.96/3.55 T
+
+200000 rays on cpu: 15.81 s  (12,647 rays/s, 24.1 M field pushes/s)
+fate of the emitted cone (weighted fractions):
+   aperture:gun aperture        0.557191
+   aperture:C2 aperture         0.407010
+   transmitted                  0.035800
+
+exposure: 1 nA x 1 s = 6.2415e+09 electrons at the specimen
+   rays reaching specimen      115547  (5.402e+04 electrons per ray)
+   illuminated radius (edge)   0.6183 um   rms radius 0.4004 um
+   area  2*pi*r_rms^2          1.0073 um^2   (pi*r_edge^2 = 1.2009 um^2)
+   mean dose                   61.97 e/A^2   (edge-area: 51.98 e/A^2)
+   source current in the 1.5 mrad cone needed: 27.9 nA (3.95 mA/sr)
+   convergence semi-angle at specimen 0.317 mrad
+screen: 115547 rays, rms radius 0.862 mm (paraxial magnification 2152x)
+energy conservation: max | |p|/p0 - 1 | = 3.33e-16  (= 1.1e-10 eV of 200 keV)
+steps per transmitted ray: 819 accepted, 51 rejected

@@ -1,0 +1,45 @@
+
+==============================================================================
+1. Rectangular special case: tem200 OBJ rebuilt from the template
+==============================================================================
+  structured solver (fields.py, refine 2): peak B 0.65294 T, f = 6.12100 mm
+  unstructured refine 2:   63131 el  peak B 0.65243 T  max|dB|/B0 vs structured 7.91e-04  f = 6.12617 mm (rel +8.44e-04)  Ampere 0.9947  [4.6 s]
+  unstructured refine 4:  150832 el  peak B 0.65282 T  max|dB|/B0 vs structured 1.93e-04  f = 6.12223 mm (rel +2.00e-04)  Ampere 0.9948  [9.5 s]
+  unstructured refine 8:  348239 el  peak B 0.65298 T  max|dB|/B0 vs structured 1.46e-04  f = 6.12068 mm (rel -5.28e-05)  Ampere 0.9948  [25.4 s]
+
+==============================================================================
+2. Spline table vs the FE field in the bore (slide lens, 80 mm outer radius)
+==============================================================================
+  gap region   r < 0.25 r_bore: max |B_table - B_FE| / B_peak = 1.56e-04
+  gap region   r < 0.50 r_bore: max |B_table - B_FE| / B_peak = 1.52e-03
+  gap region   r < 0.80 r_bore: max |B_table - B_FE| / B_peak = 8.34e-03
+  gap region   r < 1.00 r_bore: max |B_table - B_FE| / B_peak = 5.62e-01
+  whole table  r < 0.25 r_bore: max |B_table - B_FE| / B_peak = 1.66e-04
+  whole table  r < 0.50 r_bore: max |B_table - B_FE| / B_peak = 1.14e-03
+  whole table  r < 0.80 r_bore: max |B_table - B_FE| / B_peak = 9.04e-03
+  whole table  r < 1.00 r_bore: max |B_table - B_FE| / B_peak = 8.06e-01
+  (the error at r -> r_bore comes from the pole-face corners, where the linear-iron field is singular)
+
+==============================================================================
+3. Mirror symmetry of a symmetric parameter set
+==============================================================================
+  max |B(z_c - d) - B(z_c + d)| / B_peak = 1.01e-05  (unstructured mesh is not mirror-symmetric; this is the mesh noise level)
+  slide lens as drawn (asymmetric poles): same measure = 4.10e-03
+
+==============================================================================
+4. Slide lens: mesh convergence (NI = 2000 A-t)
+==============================================================================
+  refine 1:    6971 el,   55 z-knots  peak B 0.18471 T  f = 35.08467 mm   vs refine 6: max|dB|/B0 2.56e-03, df/f +2.54e-03   [0.4 s]   iron |B| 99%/max 0.53/0.56 T
+  refine 2:   19030 el,  100 z-knots  peak B 0.18502 T  f = 35.02643 mm   vs refine 6: max|dB|/B0 8.72e-04, df/f +8.78e-04   [0.0 s]   iron |B| 99%/max 0.55/0.56 T
+  refine 3:   31132 el,  144 z-knots  peak B 0.18512 T  f = 35.00748 mm   vs refine 6: max|dB|/B0 3.38e-04, df/f +3.37e-04   [1.8 s]   iron |B| 99%/max 0.58/0.62 T
+  refine 4:   38670 el,  188 z-knots  peak B 0.18515 T  f = 35.00224 mm   vs refine 6: max|dB|/B0 1.91e-04, df/f +1.87e-04   [2.2 s]   iron |B| 99%/max 0.59/0.70 T
+  refine 6:   62909 el,  276 z-knots  peak B 0.18518 T  f = 34.99570 mm   vs refine 6: max|dB|/B0 0.00e+00, df/f +0.00e+00   [4.0 s]   iron |B| 99%/max 0.56/0.77 T
+
+==============================================================================
+5. Full 3D tracer through the slide lens vs the paraxial model
+==============================================================================
+  paraxial  x+iy = -1.338534e-06-1.267076e-06j m
+  3D tracer x+iy = -1.338534e-06-1.267076e-06j m
+  |w3 - wp| / |wp| = 3.1e-08   (rotation 43.429 deg, M00 = -1.8431)
+
+written results/lens_validation.log, results/lens_validation.json

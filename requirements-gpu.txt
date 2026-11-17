@@ -1,0 +1,11 @@
+# GPU tracing environment of the original author (Windows, NVIDIA).  Not needed for
+# the lens designer GUI; see requirements.txt for that.  numba-cuda 0.30.4 needs numpy < 2.3,
+# so keep this in a separate venv from requirements.txt.
+# Tested 2026-11-13 on Windows 11, Python 3.11, NVIDIA RTX PRO 500 Blackwell (driver 597.13).
+# GPU tracing and all run_gpu*.py scripts.  NGSolve is only needed to re-solve
+# the fields (validate.py, or run_column.py without cache/); install it separately.
+numpy==2.2.6
+scipy==1.17.1
+numba==0.68.1
+llvmlite==0.50.0
+numba-cuda[cu12]==0.30.4

@@ -1,0 +1,80 @@
+{
+ "parity": {
+  "double": {
+   "fate_flips": 0,
+   "max_spec_m": 1.2671982666592043e-16,
+   "max_screen_m": 2.7031277522131633e-13,
+   "bitwise_equal_to_regroup": true
+  },
+  "mixed": {
+   "fate_flips": 0,
+   "max_spec_m": 5.2354301833175824e-11,
+   "max_screen_m": 1.1377553731324153e-07,
+   "bitwise_equal_to_regroup": true
+  }
+ },
+ "sweep": [
+  {
+   "chunk": 2,
+   "blocks_per_sm": 8,
+   "niter": 256,
+   "seconds": 0.688682100008009,
+   "launches": 19,
+   "threads": 14336
+  },
+  {
+   "chunk": 2,
+   "blocks_per_sm": 16,
+   "niter": 256,
+   "seconds": 0.6586482999991858,
+   "launches": 10,
+   "threads": 28672
+  },
+  {
+   "chunk": 4,
+   "blocks_per_sm": 8,
+   "niter": 128,
+   "seconds": 0.8910767000052147,
+   "launches": 19,
+   "threads": 14336
+  },
+  {
+   "chunk": 4,
+   "blocks_per_sm": 16,
+   "niter": 128,
+   "seconds": 0.8560017999989213,
+   "launches": 10,
+   "threads": 28672
+  },
+  {
+   "chunk": 8,
+   "blocks_per_sm": 8,
+   "niter": 64,
+   "seconds": 1.2801423000055365,
+   "launches": 19,
+   "threads": 14336
+  },
+  {
+   "chunk": 8,
+   "blocks_per_sm": 16,
+   "niter": 64,
+   "seconds": 1.2148619000072358,
+   "launches": 10,
+   "threads": 28672
+  }
+ ],
+ "final": [
+  {
+   "rays": 1000000,
+   "cpu_s": 7.088337600012892,
+   "regroup mixed, chunk 8": 7.455271899991203,
+   "pool mixed, chunk 2": 3.1346651000058046,
+   "pool double, chunk 2": 7.033505900006276
+  }
+ ],
+ "best": {
+  "chunk": 2,
+  "blocks_per_sm": 16,
+  "niter": 256
+ }
+}

@@ -1,0 +1,106 @@
+
+==============================================================================
+1. Field solver vs analytic on-axis field of an air-cored thick solenoid
+==============================================================================
+  box half-size  100 mm: max |B - B_exact| / B_0 = 1.83e-03 (FE)  1.75e-03 (smooth table)   [10914 elements, CG its [270]]
+  box half-size  200 mm: max |B - B_exact| / B_0 = 3.39e-04 (FE)  2.33e-04 (smooth table)   [13680 elements, CG its [507]]
+  box half-size  400 mm: max |B - B_exact| / B_0 = 1.48e-04 (FE)  1.04e-04 (smooth table)   [16506 elements, CG its [1046]]
+  -> dominated by the flux-confining box until the ~1e-4 discretisation level of this test mesh
+
+==============================================================================
+2. Column field tables (refine 2, z-stride 4)
+==============================================================================
+  OBJ: per-triangle polynomial table vs NGSolve FE field: max rel. diff 4.1e-14
+  OBJ: smooth (C2-spline) table vs FE field for r < 0.5 mm:  max rel. diff 1.0e-04
+  tracking-kernel lookup (Cartesian) vs numpy reference:    max rel. diff 4.3e-16
+  per circuit: Ampere check, residual field where the domain meets a drift, iron flux density
+    COND  int B_z dz / (mu0 NI) = 0.9970   peak B_axis = 0.2455 T   max |B| at domain ends = 1.5e-05 T (6e-05 of peak)
+    OBJ   int B_z dz / (mu0 NI) = 0.9949   peak B_axis = 0.6529 T   max |B| at domain ends = 2.0e-05 T (3e-05 of peak)
+    INT1  int B_z dz / (mu0 NI) = 0.9966   peak B_axis = 0.2199 T   max |B| at domain ends = 1.2e-05 T (6e-05 of peak)
+    INT2  int B_z dz / (mu0 NI) = 0.9966   peak B_axis = 0.1947 T   max |B| at domain ends = 1.1e-05 T (6e-05 of peak)
+    PROJ  int B_z dz / (mu0 NI) = 0.9952   peak B_axis = 0.6536 T   max |B| at domain ends = 4.1e-05 T (6e-05 of peak)
+
+==============================================================================
+3. Pusher: one kernel step vs textbook time-domain relativistic Boris; helix orders
+==============================================================================
+  |B| at the test point 0.530 T; path-length kernel step vs (x, gamma*v, dt) Boris: position diff 0.0e+00 m, direction diff 0.0e+00, gamma change 0.0e+00
+  uniform 0.5 T helix, fixed steps 2/1/0.5 mm, plain Boris            : errors 7.54e-06 1.91e-06 4.78e-07 m -> observed order 1.98, 2.00
+  uniform 0.5 T helix, fixed steps 2/1/0.5 mm, step-doubling + extrapolation: errors 3.96e-07 2.60e-08 1.64e-09 m -> observed order 3.93, 3.98
+
+==============================================================================
+4. Trajectory convergence through the whole column (4000 rays filling the C2 aperture)
+==============================================================================
+  reference: tol 1e-14, 25912 steps/ray.  Independent reference (plain Boris, no extrapolation) differs by 2.8e-11 m at the specimen, 6.3e-08 m at the screen
+  beam rms radius: 0.3988 um at the specimen, 0.8583 mm at the screen
+  field   land  extrap   tol_x    steps  rej   time    max err specimen   max err screen   fate changes
+  smooth  True  True    1e-07     512    1   0.20s   9.37e-09 m (2e-02)   2.04e-05 m (2e-02)   0
+  smooth  True  True    1e-08     587   27   0.20s   8.51e-10 m (2e-03)   1.85e-06 m (2e-03)   0
+  smooth  True  True    1e-09     818   51   0.32s   9.04e-11 m (2e-04)   1.96e-07 m (2e-04)   0
+  smooth  True  True    1e-10    1440   79   0.56s   1.88e-11 m (5e-05)   4.05e-08 m (5e-05)   0
+  smooth  True  True    1e-11    2784  106   1.08s   5.56e-12 m (1e-05)   1.20e-08 m (1e-05)   0
+  smooth  True  False   1e-09     808   51   0.31s   5.49e-08 m (1e-01)   1.22e-04 m (1e-01)   1
+  smooth  True  False   1e-10    1433   79   0.55s   1.24e-08 m (3e-02)   2.77e-05 m (3e-02)   0
+  smooth  True  False   1e-11    2781  106   1.06s   2.73e-09 m (7e-03)   6.13e-06 m (7e-03)   0
+  smooth  False True    1e-09     612   79   0.27s   9.88e-09 m (2e-02)   2.14e-05 m (2e-02)   0
+  smooth  False True    1e-10    1213  103   0.51s   1.39e-09 m (3e-03)   2.99e-06 m (3e-03)   0
+  smooth  False True    1e-11    2546  128   1.08s   3.11e-10 m (8e-04)   6.72e-07 m (8e-04)   0
+  fe      True  True    1e-09    1151  124   0.37s   1.32e-06 m (3e+00)   2.85e-03 m (3e+00)   0
+  fe      True  True    1e-10    1586  288   0.52s   4.56e-07 m (1e+00)   9.91e-04 m (1e+00)   0
+  fe      True  True    1e-11    2683  548   0.97s   1.54e-07 m (4e-01)   3.35e-04 m (4e-01)   0
+  raw-FE-table reference vs smooth-table reference: 1.38e-08 m at the specimen (3.4e-02 of the beam radius; the FE-table reference is itself only first-order converged)
+
+==============================================================================
+5. Full 3D tracer vs independent paraxial model (on-axis field only)
+==============================================================================
+  specimen  paraxial r = 1.940353e-09 m, rotation   69.119 deg | 3D tracer r = 1.940352e-09 m | relative difference 8.0e-06
+  SA plane  paraxial r = 3.435041e-08 m, rotation  150.163 deg | 3D tracer r = 3.435040e-08 m | relative difference 8.0e-06
+  end       paraxial r = 4.176073e-06 m, rotation  306.792 deg | 3D tracer r = 4.176071e-06 m | relative difference 7.8e-06
+  axial ray stays on axis: |r| at screen = 0.0e+00 m
+
+==============================================================================
+6. Aperture outcomes
+==============================================================================
+  gun aperture (field-free gap): stopped fraction 0.5569; geometric value 1-(r/(z*alpha))^2 = 0.5556 (point source)
+  C2 aperture (inside the C2 field): 14699 rays stopped; independent monitor-plane run predicts 14699; mismatches 0; stopped rays sit at z = 0.340 exactly: 0.0e+00 m, min radius 50.001 um (> 50)
+  fates at tol 1e-07: 1 of 40000 rays change fate vs tol 1e-9
+  fates at tol 1e-08: 0 of 40000 rays change fate vs tol 1e-9
+  fates at tol 1e-10: 0 of 40000 rays change fate vs tol 1e-9
+  sampling scatter over 5 independent 40k-ray sets (mean +- std of weighted fractions):
+     aperture:gun aperture      0.55950 +- 0.01012
+     aperture:C2 aperture       0.40484 +- 0.01009
+     transmitted                0.03566 +- 0.00009
+
+==============================================================================
+7. Energy conservation
+==============================================================================
+  plain Boris rotation       : max | |p|/p0 - 1 | = 4.2e-15 -> 1.5e-09 eV on 200 keV after ~891 steps
+  extrapolated (renormalised): max | |p|/p0 - 1 | = 2.2e-16 -> 7.6e-11 eV on 200 keV after ~900 steps
+
+==============================================================================
+8. Field-model convergence (mesh refinement, objective lens at 3800 A-turns)
+==============================================================================
+  refine 0.5:   8268 elements, CG+BDDC its  386,   0.8 s, focal length 6.13192 mm
+  refine 1.0:  18486 elements, CG+BDDC its  332,   1.5 s, focal length 6.12584 mm   change -9.9e-04
+  refine 2.0:  46706 elements, CG+BDDC its  334,   4.0 s, focal length 6.12383 mm   change -3.3e-04
+  refine 3.0:  84906 elements, CG+BDDC its  382,   9.9 s, focal length 6.12326 mm   change -9.3e-05
+  same excitations, refine 1 vs refine 2 tables: beam rms radius at specimen 0.2004 vs 0.3988 um (defocused spot: very sensitive to lens strength; re-trim C2 per table)
+
+==============================================================================
+9. Combined solve for lenses sharing iron (C1 + C2)
+==============================================================================
+  on-axis field, combined solve vs sum of two isolated-lens solves: max difference 1.3e-03 of peak
+  condenser-doublet optical power -C: combined -12.6181 1/m, superposed isolated -12.4566 1/m (-1.28 %)
+
+==============================================================================
+10. CUDA code path (Numba CUDA simulator; no GPU in this environment)
+==============================================================================
+  24 rays, CUDA kernel + chunked regrouping driver vs CPU backend: fates identical = True, step counts identical = True, max screen-position difference 0.0e+00 m, 5 chunks, 9 rays transmitted
+
+==============================================================================
+11. Throughput (this machine)
+==============================================================================
+  1 thread(s): 100k rays in 14.17 s = 7,057 rays/s, 13.4 M Boris pushes/s; tables on device: 7.2 MB
+  2 thread(s): 100k rays in 7.53 s = 13,280 rays/s, 25.3 M Boris pushes/s; tables on device: 7.2 MB
+
+wrote results/validation.json
+done
